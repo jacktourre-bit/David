@@ -1,86 +1,68 @@
-# Arbres de compétences détaillés – David : L’Élu
+# Arbres de compétences détaillés (version chiffrée)
 
-5 branches. Points de compétence limités (environ 45-50 sur toute la partie). Impossible de tout maxer.
-Chaque branche a des compétences de base, intermédiaires et uniques liées à l’histoire.
+Points de compétence totaux estimés : 48 (1 par niveau sur 40 + bonus de quêtes).  
+Spécialisation obligatoire.
 
----
-
-## 1. FORCE
-
-| Compétence              | Rangs | Effet                                      | Prérequis          |
-|-------------------------|-------|--------------------------------------------|---------------------|
-| Bâton de berger         | 1-3   | Dégâts +15/30/50 %. Rang 3 : chance d’étourdir | Aucun               |
-| Épée courte             | 1-3   | Débloque et améliore l’épée                   | Bâton rang 2        |
-| Endurance de berger     | 1-3   | Réduction fatigue + régénération hors combat | Aucun               |
-| Charge héroïque          | 1-2   | Charge qui repousse. Rang 2 : zone         | Épée rang 2          |
-| Force du lion           | 1-2   | Bonus Force temporaire (cri)               | Histoire lion/ours  |
-| **Épée de Goliath** (Unique) | 1   | Arme légendaire. Dégâts très élevés + peur    | Vaincre Goliath     |
+## Présentation visuelle recommandée
+- Arbre central avec la branche **Foi** au milieu (plus large).
+- Branches latérales : Force et Dextérité à gauche, Charisme et Sagesse à droite.
+- Compétences uniques marquées par une icône dorée ou une aura.
+- Lignes de connexion claires pour les prérequis.
+- Couleurs : Force (rouge), Dextérité (vert), Foi (or/blanc), Charisme (bleu), Sagesse (violet).
 
 ---
+
+## 1. FORCE (chiffres)
+
+| Compétence              | Rangs | Effets précis                              |
+|-------------------------|-------|--------------------------------------------|
+| Bâton de berger         | 1-3   | +12/25/40 % dégâts. R3 : 18 % étourdissement |
+| Épée courte             | 1-3   | +15/30/45 % dégâts épée. Meilleure parade   |
+| Endurance de berger     | 1-3   | -10/20/30 % fatigue. Régén +5/10/15 %     |
+| Charge héroïque          | 1-2   | Repousse 3/5 m. R2 : dégâts de zone         |
+| Force du lion           | 1-2   | +20/35 % Force pendant 8 secondes          |
+| Épée de Goliath (Unique) | 1     | +80 % dégâts. 25 % chance de faire fuir les ennemis faibles |
 
 ## 2. DEXTÉRITÉ
 
-| Compétence              | Rangs | Effet                                      | Prérequis          |
-|-------------------------|-------|--------------------------------------------|---------------------|
-| Fronde de berger        | 1-3   | Précision + vitesse de tir                 | Aucun               |
-| Pierres lisses          | Passive | Munitions plus efficaces                 | Fronde rang 1       |
-| Visée au front          | 1-2   | Bonus critique tête massif                  | Fronde rang 2       |
-| Furtivité du désert      | 1-3   | Détection réduite. Rang 3 : camouflage      | Aucun               |
-| Esquive du berger       | 1-2   | Meilleure esquive en mêlée                  | Furtivité rang 1    |
-| Pièges improvisés       | 1-2   | Pièges avec matériaux locaux               | Furtivité rang 2    |
+| Compétence              | Rangs | Effets précis                              |
+|-------------------------|-------|--------------------------------------------|
+| Fronde de berger        | 1-3   | +10/20/32 % précision. Vitesse de charge + |
+| Visée au front          | 1-2   | Zone critique tête +40/70 %. Dégâts x2,2/x2,8 |
+| Furtivité du désert      | 1-3   | Détection -15/30/50 %. R3 : camouflage 12 s |
+| Esquive du berger       | 1-2   | Fenêtre d’esquive +20/35 %                 |
 
----
+## 3. FOI
 
-## 3. FOI (branche centrale)
-
-| Compétence              | Rangs | Effet                                      | Prérequis          |
-|-------------------------|-------|--------------------------------------------|---------------------|
-| Harpe apaisante         | 1-3   | Calme alliés / réduit stress               | Aucun               |
-| Psaume de protection    | 1-3   | Bouclier divin                             | Harpe rang 1        |
-| Psaume de victoire      | 1-2   | Bonus dégâts armée                         | Psaume protection 2 |
-| Repentance              | 1-3   | Réduit malus après péché. Rang 3 : récup Foi | Histoire Bethsabée |
-| Vision prophétique      | 1-2   | Révèle éléments cachés sur la carte        | Foi élevée          |
-| Rejet des idoles        | 1-3   | Bonus dégâts/résistance vs cultes cananéens | Purifier un sanctuaire |
-| **Alliance davidique** (Unique) | 1 | Bonus Foi permanent + aura inspirante | Promesse divine     |
-
----
+| Compétence              | Rangs | Effets précis                              |
+|-------------------------|-------|--------------------------------------------|
+| Harpe apaisante         | 1-3   | Réduit stress alliés de 15/30/45 %         |
+| Psaume de protection    | 1-3   | Bouclier absorbant 15/30/50 % dégâts (10 s) |
+| Repentance              | 1-3   | Réduit malus de 30/60/100 %. R3 : +15 Foi immédiat |
+| Rejet des idoles        | 1-3   | +18/35/55 % dégâts vs cultes. Résistance buffs |
+| Alliance davidique      | Unique| +10 Foi permanente + aura +10 % moral      |
 
 ## 4. CHARISME
 
-| Compétence              | Rangs | Effet                                      | Prérequis          |
-|-------------------------|-------|--------------------------------------------|---------------------|
-| Parole du berger        | 1-2   | Meilleurs dialogues de base                | Aucun               |
-| Recrutement             | 1-3   | Nombre d’hommes recrutables (jusqu’à 600) | Parole rang 1       |
-| Amitié de Jonathan      | Unique| Bonus relation + objet spécial            | Histoire Jonathan   |
-| Commandement d’armée    | 1-3   | Contrôle des troupes + formations          | Recrutement rang 2  |
-| Diplomatie royale       | 1-2   | Meilleures options avec rois/chefs         | Commandement 1      |
-| Inspiration du roi      | 1-2   | Aura de moral pour les troupes proches    | Commandement 2      |
-
----
+| Compétence              | Rangs | Effets précis                              |
+|-------------------------|-------|--------------------------------------------|
+| Recrutement             | 1-3   | Max hommes : 80 / 250 / 600                |
+| Commandement d’armée    | 1-3   | Contrôle + formations. Moral +10/20/30 %   |
+| Inspiration du roi      | 1-2   | Aura +15/25 % dégâts et défense troupes (rayon) |
 
 ## 5. SAGESSE
 
-| Compétence              | Rangs | Effet                                      | Prérequis          |
-|-------------------------|-------|--------------------------------------------|---------------------|
-| Survie en nature        | 1-3   | Meilleure exploration, moins de fatigue    | Aucun               |
-| Lecture des signes      | 1-2   | Détecte embuscades et cultes cachés        | Survie rang 1       |
-| Stratégie de siège       | 1-2   | Bonus lors des prises de villes            | Lecture rang 1      |
-| Plans du Temple         | 1-3   | Organisation des matériaux + vision future  | Histoire promesse   |
-| Discernement            | 1-2   | Meilleurs choix moraux + indices           | Sagesse élevée      |
-| **Transmission** (Unique) | 1   | Liée à Salomon. Bonus épilogue            | Fin de l’histoire    |
+| Compétence              | Rangs | Effets précis                              |
+|-------------------------|-------|--------------------------------------------|
+| Survie en nature        | 1-3   | Exploration + ressources +10/20/30 %       |
+| Plans du Temple         | 1-3   | Organisation matériaux + vision des besoins |
+| Discernement            | 1-2   | Indices supplémentaires sur choix moraux    |
 
 ---
 
-## Synergies importantes
-- Foi + Charisme = Troupes extrêmement efficaces.
-- Dextérité + Force = Style de combat hybride fort.
-- Sagesse + Foi = Meilleures options de dialogue et visions.
-- Rejet des idoles + Psaumes = Très puissant contre Baal/Asherah.
+## Synergies chiffrées
+- Foi ≥50 + Charisme ≥ Commandement 2 : Moral des troupes +15 % supplémentaire.
+- Rejet des idoles rang 2+ + Psaume de protection : Résistance très élevée aux rituels de Baal.
+- Visée au front + Fronde rang 3 : Critique tête presque garanti sur cibles lentes (Goliath).
 
-## Conseils de build
-- **Berger pur** : Dextérité + Foi
-- **Roi guerrier** : Force + Charisme
-- **Homme de Dieu** : Foi + Sagesse
-- **Équilibré** : Un peu de tout, avec focus Foi
-
-Les compétences uniques ne peuvent être obtenues que par l’histoire principale.
+Ces valeurs sont une base solide pour l’équilibrage.

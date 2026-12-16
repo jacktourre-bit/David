@@ -1,13 +1,13 @@
-# David : L'Élu
+# David : L’Élu – Design pour ~6 heures de jeu
 
-Design complet d'un jeu vidéo narratif basé sur la vie du roi David (Bible), avec intégration fidèle de la mythologie cananéenne comme opposition.
+Jeu d’action-aventure narratif / RPG léger basé sur la vie de David.
+Durée cible : **5h30 à 7h** (histoire principale ~3h30-4h + secondaire et exploration ~2h-3h).
 
-## Contenu
+## Structure de durée estimée
+- Acte 1 (Berger + Goliath) : 50-70 min
+- Acte 2 (Fugitif) : 80-100 min
+- Acte 3 (Roi + Jérusalem) : 70-90 min
+- Acte 4 (Bethsabée + Absalom) : 60-80 min
+- Secondaires, exploration, collectibles, purifications : 90-120 min
 
-- Script principal du jeu
-- Univers, progression, PNJ, équipement
-- Arbre des compétences détaillé
-- Quêtes secondaires (dont Le Poteau d'Asherah)
-- Exploration du culte de Baal et mythologie cananéenne
-
-Tout est basé sur les récits bibliques sans en modifier le sens.
+Tout reste fidèle au récit biblique. La mythologie cananéenne sert d’opposition.

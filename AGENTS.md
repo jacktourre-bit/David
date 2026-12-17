@@ -6,6 +6,13 @@ Ce fichier dit où en est le jeu, pourquoi il n'est pas bon, et quoi faire, dans
 
 L'auteur veut **un vrai RPG**, pas une suite de mini-jeux. La cible est celle du [cahier des charges](Cahier_des_Charges_David_L_Elu_RPG_Solo.md) : un RPG d'action solo à la troisième personne où l'on dirige David dans des lieux à explorer, où l'on combat, où l'on parle aux personnages, où l'on progresse (foi, compétences, équipement) et où l'on suit des quêtes principales et secondaires.
 
+Ce que l'auteur demande, dans ses mots : « du vrai 3D où on se déplace partout, dans les maisons, les PNJ ont des vies, on a des quêtes ». Concrètement :
+
+- **Monde ouvert par zones.** On marche librement dans chaque lieu, à commencer par Bethléem. Pas de plateau fixe, pas de couloir.
+- **Maisons habitables.** On entre dans les bâtiments par leur porte, sans écran de chargement si possible. Chaque intérieur est meublé et sert à quelque chose (foyer d'Isaï, atelier du potier, bergerie, puits, synagogue de village).
+- **PNJ qui vivent.** Chaque personnage a un nom, un métier, un logis et un emploi du temps réglé sur un cycle jour-nuit : il se lève, travaille, mange, parle aux autres, rentre dormir. Il réagit à David (salut, remarque selon la foi et les quêtes en cours).
+- **Quêtes.** Une quête principale qui suit le récit biblique et des quêtes secondaires données par les PNJ, suivies dans un journal, avec objectifs, étapes et récompenses.
+
 Un lot est réussi s'il rapproche le jeu de cette cible. Les quatre piliers à faire exister, dans cet ordre : **se déplacer et explorer**, **combattre**, **progresser**, **suivre des quêtes et dialoguer**.
 
 ## État actuel
@@ -70,7 +77,25 @@ curl -sSLO https://github.com/godotengine/godot/releases/download/4.7.2-stable/G
 
 Livrer un lot à la fois, jouable et testé, plutôt qu'une grande réécriture.
 
+### 0. Tranche verticale : Bethléem
+
+Avant tout le reste, faire exister la cible en petit, dans un seul lieu. C'est ce lot qui prouve que le jeu peut devenir un RPG ; les lots suivants l'étendent.
+
+- **Le village** : une dizaine de maisons, la place, le puits, la bergerie d'Isaï, les pâturages autour. Limites naturelles (collines, murets), pas de mur invisible au milieu d'un chemin.
+- **Trois intérieurs au moins** : la maison d'Isaï, un atelier, une maison de voisin. Portes qui s'ouvrent, meubles, lumière différente dedans et dehors.
+- **Six PNJ au moins** avec emploi du temps sur un cycle jour-nuit accéléré (une journée en une quinzaine de minutes) : Isaï, deux frères de David, un potier, une voisine, un enfant. Déplacements par navigation (`NavigationRegion3D`, `NavigationAgent3D`).
+- **Dialogues** avec choix de réponses, affichés près du personnage.
+- **Journal de quêtes** avec une quête principale (« Le troupeau » : rejoindre les bêtes et repousser le lion) et deux quêtes secondaires données par des PNJ (par exemple retrouver une brebis égarée, porter du pain aux frères).
+- **Sauvegarde** de la position, de l'heure, des quêtes et des dialogues déjà tenus.
+- **Ressources** : puiser dans des packs libres (CC0 ou CC BY) pour les bâtiments, meubles et personnages plutôt que d'empiler des cônes ; les créditer. Tout doit rester léger pour le web.
+
+L'ancien enchaînement de dix-huit chapitres reste accessible depuis le menu tant que le monde ouvert ne couvre pas tout le récit.
+
+Critère : en partant de la maison d'Isaï, on sort, on traverse le village, on parle à trois personnes qui ne sont pas au même endroit le matin et le soir, on entre dans deux autres maisons, on termine une quête secondaire et la quête du lion, on quitte le jeu et on reprend au même endroit.
+
 ### 1. Un David qu'on dirige
+
+Compris dans la tranche verticale pour le déplacement ; reste ici ce qui la dépasse.
 
 - Déplacement libre à la troisième personne : joystick virtuel au doigt, ZQSD/flèches au clavier, caméra qui suit.
 - Collisions avec le sol et les obstacles.

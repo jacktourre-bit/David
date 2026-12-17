@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>David · La statue en 3D</title><link rel="icon" href="/insigne.svg">
+<style>
+body{background:#101b25;color:#fff4d8;font:16px/1.5 system-ui;margin:0 auto;padding:18px;width:min(94%,960px);box-sizing:border-box}
+nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}a{color:#ffda90;text-underline-offset:4px}h1{font:normal clamp(38px,6vw,64px) Georgia,serif;margin:20px 0 12px}
+model-viewer{display:block;width:100%;height:62vh;height:53svh;background:radial-gradient(#415765,#192c3a);border-radius:16px;--progress-bar-color:#ffda90}
+p{text-align:center}footer{margin:28px 0;color:#d9e3df;font-size:14px}button{background:#ffda90;color:#101b25;border:none;padding:10px 16px;font:inherit;border-radius:8px;cursor:pointer}
+button[aria-pressed=false]{background:#28414f;color:#fff4d8}</style>
+<script>window.ModelViewerElement={dracoDecoderLocation:new URL('./draco/',document.baseURI).href}</script>
+<script type="module" src="model-viewer.min.js"></script></head>
+<body><nav><a href="/">← Le jeu</a><a href="/atelier/">Atelier des pieds</a></nav>
+<h1>David en 3D</h1>
+<p><button id="animated" aria-pressed="true">Articulé</button> <button id="scan" aria-pressed="false">Sur socle</button></p>
+<model-viewer src="appuis.glb" alt="Statue de David d’après Michel-Ange" camera-controls touch-action="pan-y" shadow-intensity="0.8" environment-image="neutral" exposure="0.69" camera-orbit="0deg 84deg auto"></model-viewer>
+<p id="info" role="status">Chargement du marbre…</p>
+<p><button id="play" disabled>Lire le pas</button> <button id="reset">Recentrer</button></p>
+<nav><a id="glb" download href="appuis.glb">Modèle GLB</a><a id="blend" download href="/atelier/David-Appuis.blend">Source Blender</a></nav>
+<footer><a href="/atelier/Credits.txt">David articulé · CC BY 4.0</a>. Version sur socle — scan de <a href="https://www.thingiverse.com/thing:502967">3DWP</a> sous licence CC BY-SA. Adaptation dans Blender avec maillage allégé et aspect marbre. Cette étude est distincte du personnage articulé du jeu. <a href="model-viewer-license.txt">Licence de la visionneuse</a> · <a href="https://github.com/google/draco/blob/main/LICENSE">Draco</a></footer>
+<script>
+const viewer=document.querySelector('model-viewer'),info=document.querySelector('#info');
+viewer.addEventListener('load',()=>info.textContent='Glisse pour tourner · Pince pour zoomer');
+viewer.addEventListener('error',()=>info.textContent='La 3D ne se charge pas. Le modèle reste téléchargeable ci-dessous.');
+document.querySelector("#reset").onclick=()=>{viewer.cameraTarget='auto auto auto';viewer.cameraOrbit='0deg 84deg auto';viewer.fieldOfView='auto'};
+const get=id=>document.getElementById(id);
+const play=get('play');
+function choose(active){
+ if(active===(get('animated').getAttribute('aria-pressed')==='true'))return;
+ viewer.pause();play.hidden=!active;play.disabled=true;play.textContent='Lire le pas';
+ get('animated').setAttribute('aria-pressed',active);get('scan').setAttribute('aria-pressed',!active);
+ info.textContent='Chargement…';
+ get('glb').href=viewer.src=active?'appuis.glb':'david.glb';
+ get('blend').href=active?'/atelier/David-Appuis.blend':'david.blend';
+ get('reset').click();
+}
+get('animated').onclick=()=>choose(true);
+get('scan').onclick=()=>choose(false);
+viewer.addEventListener('load',()=>{play.disabled=!viewer.availableAnimations.length});
+play.onclick=()=>{if(viewer.paused){viewer.play();play.textContent='Pause'}else{viewer.pause();play.textContent='Lire le pas'}};
+</script></body></html>

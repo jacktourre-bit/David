@@ -50,3 +50,7 @@ Le dépôt inclut l’export web du jeu et la page d’accueil. Sur Vercel, impo
 Pour tester en local, lancer `node build.mjs` puis `python3 -m http.server 4176 --directory dist`. Ouvrir http://localhost:4176/ dans un navigateur compatible WebGL 2. Sur téléphone, privilégier le mode paysage.
 
 Après une modification du jeu, installer les modèles d’export officiels de Godot 4.7.2, puis exécuter `godot --headless --path godot --export-release Web` et reconstruire le site. Le préréglage Web utilise un seul fil d’exécution. Le moteur est distribué sous [licence MIT](https://godotengine.org/license/). Voir aussi les [licences des bibliothèques tierces](https://github.com/godotengine/godot/blob/4.7.2-stable/COPYRIGHT.txt).
+
+## Statue interactive
+
+La [statue en 3D](web/statue/) est intégrée à la page d’accueil et à l’atelier sous `/statue/`. Le bouton « Lire le pas » anime le [GLB articulé](web/statue/appuis.glb) à 67 os. La version sur socle et son fichier Blender reprennent le scan de [3DWP](https://www.thingiverse.com/thing:502967) sous licence CC BY-SA, allégé et préparé dans Blender. La visionneuse utilise model-viewer et le décodeur Draco hébergés localement. Le personnage articulé et ses propres crédits restent dans `art/david/`.

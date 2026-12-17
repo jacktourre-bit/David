@@ -26,10 +26,10 @@ func _draw() -> void:
 	_paysage()
 	for i in 200:
 		draw_rect(Rect2(i*4, 0, 4, 720), Color(0.028, 0.094, 0.127, 0.98 * smoothstep(805, 280, i*4)))
-	texte("D a v i d", 88, 215, 109, IVOIRE, -1, TITRE)
+	draw_texture(preload("res://bethleem/interface/david.svg"), Vector2(90, 119))
 	draw_line(Vector2(96, 279), Vector2(198, 279), OR, 2)
 	draw_line(Vector2(431, 279), Vector2(540, 279), OR, 2)
-	texte("L’Élu", 195, 297, 60, OR, 240, TITRE)
+	texte("L’ÉLU", 195, 296, 48, OR, 240)
 	bouton("village", Rect2(85, 383, 472, 85), "Bethléem (monde ouvert)", selection == 0, 28)
 	bouton("recit", Rect2(85, 490, 472, 85), "Récit en dix-huit chapitres", selection == 1, 28)
 	if not reprise.is_empty():

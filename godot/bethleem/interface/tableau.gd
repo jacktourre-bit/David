@@ -108,7 +108,6 @@ func _carte(cible: String) -> void:
 
 func _dialogue() -> void:
 	var personne: Node3D = jeu.population.personnes[jeu.interlocuteur]
-	_etiquette(personne.position + Vector3.UP * 1.98, personne.prenom, OR)
 	var reponses: Array = jeu.entretien.choix
 	panneau(Rect2(120, 346, 1040, 350), Color("10252bfa"), Color("d8bb7e"))
 	texte(personne.prenom + "   ·   " + personne.metier, 155, 394, 30, OR)
@@ -123,7 +122,7 @@ func _dialogue() -> void:
 func _journal() -> void:
 	draw_rect(Rect2(0,0,1280,720), Color("081622ab"))
 	panneau(Rect2(112, 31, 1056, 658), FOND, Color("d7b77b"))
-	texte("Journal", 151, 105, 46, OR, -1, TITRE)
+	texte("Journal", 151, 105, 46, OR)
 	texte("Foi   " + str(jeu.quetes.foi), 770, 98, 25, OR)
 	bouton("fermer", Rect2(951, 58, 174, 66), "Fermer")
 	var liste: Array = jeu.quetes.journal()
@@ -147,7 +146,7 @@ func _journal() -> void:
 func _pause() -> void:
 	draw_rect(Rect2(0,0,1280,720), Color("081622ab"))
 	panneau(Rect2(175, 45, 930, 630), FOND, Color("d7b77b"))
-	texte("Bethléem", 224, 123, 44, OR, -1, TITRE)
+	texte("Bethléem", 224, 123, 44, OR)
 	bouton("fermer", Rect2(825, 73, 232, 78), "Reprendre", true)
 	texte("Glisse à gauche pour marcher et à droite pour regarder.", 224, 212, 25)
 	texte("Touche la carte pour te tourner vers le nord.", 224, 253, 25)

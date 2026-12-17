@@ -218,6 +218,7 @@ func agir(cle: String) -> void:
 			var personne: Node3D = population.personnes[interlocuteur]
 			entretien = quetes.dialogue(interlocuteur, horloge.heure, personne.activite)
 			afficher("dialogue")
+			joueur.cadrer_dialogue(personne)
 		"reponse":
 			var avant := quetes.etapes.duplicate()
 			var suite := quetes.repondre(interlocuteur, int(parametre))

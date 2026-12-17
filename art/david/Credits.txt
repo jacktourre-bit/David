@@ -62,6 +62,3 @@ KayKit : Dungeon Remastered 1.0, modèles wall, wall_window_open et wall_doorway
 https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0
 Domaine public CC0 1.0 · https://creativecommons.org/publicdomain/zero/1.0/
 Adaptation des teintes au calcaire de Judée et du bois, palette convertie en couleurs de sommet.
-
-Titres — Cinzel, SIL Open Font License 1.1, voir godot/bethleem/interface/Cinzel-Licence.txt
-https://github.com/google/fonts/tree/main/ofl/cinzel

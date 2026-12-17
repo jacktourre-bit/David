@@ -163,3 +163,26 @@ func _cadrer(delta: float) -> void:
 	camera.position = pivot + recul
 	var horizontal := Vector2(recul.x, recul.z).length()
 	camera.rotation = Vector3(-atan2(recul.y, maxf(0.3, horizontal)), angle, 0.0)
+
+# Plan de conversation depuis l’épaule, en gardant la tête de l’habitant
+# au-dessus des choix. La caméra reprend son angle à la fin de la pause.
+func cadrer_dialogue(personne: Node3D) -> void:
+	var direction := global_position.direction_to(personne.global_position)
+	direction.y = 0.0
+	if direction.length_squared() < 0.01:
+		direction = Vector3.FORWARD.rotated(Vector3.UP, angle)
+	var hauteur := 1.1 if personne.id == "enfant" else 1.54
+	var visage := personne.global_position + Vector3.UP * hauteur
+	var epaule := direction.cross(Vector3.UP).normalized()
+	var recul := -direction * 2.45 + epaule * 1.4 + Vector3.UP * 0.21
+	_sonde.transform = Transform3D(Basis.IDENTITY, visage)
+	var fraction := _fraction_libre(recul)
+	if fraction < 0.8:
+		var autre := recul - epaule * 2.8
+		var place := _fraction_libre(autre)
+		if place > fraction:
+			recul = autre
+			fraction = place
+	if fraction > 0.32:
+		camera.global_position = visage + recul * fraction
+		camera.look_at(visage - Vector3.UP * 0.62 * fraction)

@@ -5,7 +5,6 @@ const IVOIRE := Color("fff3db")
 const OR := Color("ffd481")
 const PALE := Color("c2d4d0")
 const FOND := Color("10252be8")
-const TITRE = preload("res://bethleem/interface/Cinzel.ttf")
 var police := ThemeDB.fallback_font
 var boutons: Dictionary = {}
 

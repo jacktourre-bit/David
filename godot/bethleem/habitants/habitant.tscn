@@ -1,0 +1,13 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://bethleem/habitants/habitant.gd" id="1_habitant"]
+
+[node name="Habitant" type="Node3D"]
+script = ExtResource("1_habitant")
+
+[node name="Trajet" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.09
+target_desired_distance = 0.09
+radius = 0.32
+
+[node name="Posture" type="Node3D" parent="."]

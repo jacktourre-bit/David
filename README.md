@@ -39,7 +39,7 @@ Tout reste fidèle au récit biblique. La mythologie cananéenne sert d’opposi
 
 ## Étude 3D du personnage
 
-Le [fichier Blender 5.3.1](art/david/David-Appuis.blend) et la [galerie hors ligne](art/david/index.html) accompagnent le prototype. Cette étude anatomique d’après Michel-Ange est indépendante du jeu 2D. La sculpture possède un squelette de 67 os, racine comprise, et une action de 64 images. Les poses de Vitruve sont des maillages statiques distincts dans deux collections masquées. Les [crédits et consignes](art/david/Credits.txt) précisent les sources sous CC BY 4.0 et les limites de l’animation.
+Le [fichier Blender 5.3.1](art/david/David-Appuis.blend) et la [galerie hors ligne](art/david/index.html) accompagnent le prototype. Le jeu affiche le David articulé sans socle dans un décor 2D. Le pas est animé dans un SubViewport Godot et la fronde reste en 2D. La sculpture possède un squelette de 67 os, racine comprise, et une action de 64 images. Les poses de Vitruve sont des maillages statiques distincts dans deux collections masquées. Les [crédits et consignes](art/david/Credits.txt) précisent les sources sous CC BY 4.0 et les limites de l’animation.
 
 [Planche de Vitruve](art/david/Vitruve.png) · [Trois vues](art/david/Vues.png) · [Déroulé du pas](art/david/Pas.mp4) · [Mesures des contacts](art/david/Controles.csv)
 
@@ -53,4 +53,4 @@ Après une modification du jeu, installer les modèles d’export officiels de G
 
 ## Statue interactive
 
-La [statue en 3D](web/statue/) est intégrée à la page d’accueil et à l’atelier sous `/statue/`. Le bouton « Lire le pas » anime le [GLB articulé](web/statue/appuis.glb) à 67 os. La version sur socle et son fichier Blender reprennent le scan de [3DWP](https://www.thingiverse.com/thing:502967) sous licence CC BY-SA, allégé et préparé dans Blender. La visionneuse utilise model-viewer et le décodeur Draco hébergés localement. Le personnage articulé et ses propres crédits restent dans `art/david/`.
+La [statue en 3D](web/statue/) est intégrée à la page d’accueil et à l’atelier sous `/statue/`. Le bouton « Lire le pas » anime le [GLB articulé](godot/appuis.glb) à 67 os. Ce même fichier sert au jeu et à la visionneuse. Les crédits sont dans [art/david/Credits.txt](art/david/Credits.txt). La statue sur socle reste dans les [archives](archives/socle/) hors du jeu et du site.

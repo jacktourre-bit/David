@@ -17,7 +17,7 @@ const CONSIGNES := [
 	"Cinq pierres. Un seul coup au front suffit.",
 	"Fin de la démonstration"
 ]
-const DEPART := Vector2(307, 415)
+const DEPART := Vector2(289, 358)
 const DUREE_VOL := 0.47
 
 var phase := Phase.RECIT
@@ -41,6 +41,7 @@ var son := AudioStreamPlayer.new()
 var timbres := {}
 
 func _ready() -> void:
+	installer_david()
 	add_child(son)
 	if SaveManager.has_save():
 		sauvegarde_protegee = not SaveManager.load_game()
@@ -49,6 +50,9 @@ func _ready() -> void:
 	entree()
 
 func entree() -> void:
+	pas.play(mouvement)
+	pas.seek(0, true)
+	marbre.render_target_update_mode = SubViewport.UPDATE_ONCE
 	phase = Phase.VICTOIRE if chapitre == 4 else Phase.RECIT
 	duree = 0.0
 	vol = 0.0
@@ -156,6 +160,9 @@ func frapper_corde() -> void:
 func _process(delta: float) -> void:
 	if pause:
 		return
+	if phase == Phase.ACTION and pas.is_playing():
+		pas.advance(delta)
+		marbre.render_target_update_mode = SubViewport.UPDATE_ONCE
 	temps += delta
 	flash = maxf(0, flash - delta)
 	if phase == Phase.ACTION:
@@ -318,38 +325,55 @@ func decor() -> void:
 	for i in 39:
 		disque(fmod(14*temps+i*213,1280),371+(i*43)%157+sin(i+temps)*5,1.5,Color("ffe0a496"))
 
+var marbre: SubViewport
+var pas: AnimationPlayer
+var mouvement: StringName
+
+func installer_david() -> void:
+	marbre = SubViewport.new()
+	marbre.size = Vector2i(336, 544)
+	marbre.transparent_bg = true
+	marbre.own_world_3d = true
+	marbre.render_target_update_mode = SubViewport.UPDATE_ONCE
+	add_child(marbre)
+	var statue := preload("res://appuis.glb").instantiate() as Node3D
+	marbre.add_child(statue)
+	statue.rotation.y = 0.45
+	var camera := Camera3D.new()
+	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	camera.size = 2.22
+	camera.position = Vector3(-0.06, 1.025, 4)
+	marbre.add_child(camera)
+	var ciel := Environment.new()
+	ciel.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	ciel.ambient_light_color = Color("c2d0e7")
+	ciel.ambient_light_energy = 0.52
+	camera.environment = ciel
+	for sens in [-1, 1]:
+		var soleil := DirectionalLight3D.new()
+		soleil.rotation_degrees = Vector3(-34, 48 * sens, 0)
+		soleil.light_color = Color("ffe4bd") if sens == 1 else Color("a5bbd1")
+		soleil.light_energy = 2.05 if sens == 1 else 0.54
+		marbre.add_child(soleil)
+	pas = statue.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	pas.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+	for nom in pas.get_animation_list():
+		if nom != "RESET":
+			mouvement = nom
+			break
+
 func berger() -> void:
-	var souffle := sin(temps * 2.3)*2
-	draw_set_transform(Vector2(269,546))
-	ligne(-12,-63,-29,-3,ENCRE,16)
-	ligne(12,-64,23,-6,TERRE,17)
-	ligne(-38,-2,-11,-2,NUIT,8)
-	ligne(16,-2,45,-2,NUIT,8)
-	forme([-22,-131,13,-135,23,-83,37,-49,-9,-42,-37,-59],BLANC)
-	forme([-22,-131,1,-130,-14,-65,8,-46,-10,-42,-37,-59],Color("be956d"))
-	ligne(-27,-88,22,-94,TERRE,10)
-	ligne(-17,-125,-44,-85,TERRE,14)
-	ligne(-44,-87,-31,-74,OCRE,12)
-	# Foulard et sacoche.
-	forme([-22,-130,-76,-125,-91,-106,-59,-115,-19,-112,20,-124,12,-138],Color("b43b2c"))
-	ligne(-16,-124,21,-87,ENCRE,6)
-	disque(23,-81,13,TERRE)
-	ligne(23,-81,23,-79,OR,4)
-	disque(1,-149+souffle,22,OCRE)
-	forme([13,-156+souffle,27,-143+souffle,15,-142+souffle],OCRE)
-	for k in 9:
-		var a := 2.5+k*0.36
-		disque(-3+cos(a)*18,-150+souffle+sin(a)*18,10,NUIT)
-	disque(13,-150+souffle,2,NUIT)
-	ligne(13,-124,39,-106,OCRE,13)
-	ligne(39,-106,38,-131,OCRE,11)
-	if chapitre in [0,3]:
-		var alpha := temps*10 if phase == Phase.ACTION else -2.18
-		var pierre := Vector2(38,-131) + 60*Vector2.from_angle(alpha)
-		if phase != Phase.TRAJET:
-			draw_line(Vector2(38,-131),pierre,NUIT,3,true)
-			draw_line(Vector2(35,-130),pierre+Vector2(-3,4),TERRE,2,true)
-			draw_circle(pierre,7,ENCRE)
+	draw_set_transform(Vector2(267,546),0,Vector2(1,0.17))
+	disque(0,0,66,Color("45252277"))
+	draw_set_transform(Vector2.ZERO)
+	draw_texture_rect(marbre.get_texture(),Rect2(184,295,164,266),false)
+	draw_set_transform(DEPART)
+	if chapitre in [0,3] and phase != Phase.TRAJET:
+		var alpha := temps*10 if phase == Phase.ACTION else -1.15
+		var pierre := 53*Vector2.from_angle(alpha)
+		draw_line(Vector2.ZERO,pierre,NUIT,3,true)
+		draw_line(Vector2(-3,1),pierre+Vector2(-3,4),TERRE,2,true)
+		draw_circle(pierre,7,ENCRE)
 	draw_set_transform(Vector2.ZERO)
 
 func troupeau() -> void:

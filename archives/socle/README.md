@@ -1,0 +1,1 @@
+Statue sur socle conservée hors du jeu et du site. Scan [3DWP](https://www.thingiverse.com/thing:502967) sous licence CC BY-SA, allégé et préparé dans Blender. [Licence du décodeur Draco](https://github.com/google/draco/blob/main/LICENSE).

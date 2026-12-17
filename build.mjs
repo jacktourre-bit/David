@@ -6,6 +6,7 @@ for (const [file,size] of Object.entries(config.fileSizes)) {
 }
 mkdirSync("dist",{recursive:true});
 cpSync("web","dist",{recursive:true});
+cpSync("godot/appuis.glb","dist/statue/appuis.glb");
 cpSync("art/david","dist/atelier",{recursive:true});
 import {writeFileSync} from "node:fs";
 const additions=`<link rel="icon" href="/insigne.svg">

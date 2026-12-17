@@ -3,7 +3,7 @@ config_version=5
 
 [application]
 config/name="David - L'Élu"
-run/main_scene="res://vallee.tscn"
+run/main_scene="res://bethleem/accueil.tscn"
 config/features=PackedStringArray("4.4", "GL Compatibility")
 run/max_fps=60
 

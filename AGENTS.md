@@ -16,6 +16,18 @@ Ce que l'auteur demande, dans ses mots : « du vrai 3D où on se déplace partou
 Un lot est réussi s'il rapproche le jeu de cette cible. Les quatre piliers à faire exister, dans cet ordre : **se déplacer et explorer**, **combattre**, **progresser**, **suivre des quêtes et dialoguer**.
 
 ## État actuel
+### Bethléem
+
+L’accueil `godot/bethleem/accueil.tscn` ouvre soit `bethleem.tscn`, soit la scène historique `res://vallee.tscn`. Le constat sur le plateau fixe ci-dessous reste propre au récit.
+
+- Dans `godot/bethleem/`, `bethleem.gd` coordonne les portes, la proximité, la pause et la reprise. `plan.gd` fixe les repères en mètres dans le plan XZ. Le nord correspond à −Z.
+- `village/` et `interieurs/` construisent les décors et leurs collisions. Après tout déplacement de meuble ou de bâtiment, vérifier aussi les emprises transmises à `habitants/navigation.gd`.
+- `joueur/` gère les entrées, la physique et la caméra. `personnages/` partage l’armature. `habitants/` contient les horaires et les trajets. `horloge.gd` règle la lumière et le cycle de 900 secondes.
+- `quetes/` regroupe le suivi, les dialogues et le pâturage. `interface/` dessine l’accueil et les commandes. `sauvegarde.gd` isole la partie dans `user://bethleem.json`, version 1. Conserver les identifiants des conversations et des étapes.
+- `sh godot/tests/test.sh` lance les deux modes avec des données temporaires. `xvfb-run -a sh godot/tests/vues.sh` enregistre les vues du village et indique le dossier de sortie. Les captures de référence sont dans `docs/bethleem/`. Sur le site local, `/jeu/?parcours=1` affiche dans la console du navigateur les positions, actions et étapes pour contrôler un trajet sans modifier le jeu.
+
+### Récit historique
+
 
 *David, l'Élu* est un jeu Godot 4.7.2 exporté pour le web : https://david-l-elu.vercel.app/jeu/
 
@@ -77,9 +89,9 @@ curl -sSLO https://github.com/godotengine/godot/releases/download/4.7.2-stable/G
 
 Livrer un lot à la fois, jouable et testé, plutôt qu'une grande réécriture.
 
-### 0. Tranche verticale : Bethléem
+### 0. Tranche verticale de Bethléem — périmètre intégré, à conserver dans les tests
 
-Avant tout le reste, faire exister la cible en petit, dans un seul lieu. C'est ce lot qui prouve que le jeu peut devenir un RPG ; les lots suivants l'étendent.
+La première zone jouable est intégrée. La visée reste assistée et le saut d’heure replace les habitants directement à destination. C'est ce lot qui prouve que le jeu peut devenir un RPG ; les lots suivants l'étendent.
 
 - **Le village** : une dizaine de maisons, la place, le puits, la bergerie d'Isaï, les pâturages autour. Limites naturelles (collines, murets), pas de mur invisible au milieu d'un chemin.
 - **Trois intérieurs au moins** : la maison d'Isaï, un atelier, une maison de voisin. Portes qui s'ouvrent, meubles, lumière différente dedans et dehors.

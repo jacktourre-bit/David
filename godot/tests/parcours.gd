@@ -89,9 +89,9 @@ func _ready() -> void:
 	demarrer()
 	await get_tree().process_frame
 	verifier(jeu.chapitre == 0, "Ouverture")
-	var squelette := jeu.marbre.find_children("*", "Skeleton3D", true, false)
+	var squelette: Array = jeu.monde.david.find_children("*", "Skeleton3D", true, false)
 	verifier(squelette.size() == 1 and squelette[0].get_bone_count() == 67, "David articulé")
-	verifier(jeu.pas.is_playing(), "Action du pas chargée")
+	verifier(jeu.monde.pas.is_playing(), "Action du pas chargée")
 	for c in Jeu.CHAPITRES:
 		for champ in ["voix", "consigne", "bouton"]:
 			verifier(c.genre == Jeu.Genre.FIN or c.has(champ), "Champ %s de %s" % [champ, c.titre])
@@ -103,7 +103,7 @@ func _ready() -> void:
 	verifier(jeu.pause and jeu.duree == 0, "Pause")
 	clavier()
 	jeu._process(0.1)
-	verifier(jeu.pas.current_animation_position > 0, "Pas animé")
+	verifier(jeu.monde.pas.current_animation_position > 0, "Pas animé")
 	jeu._process(15.0)
 	verifier(jeu.phase == Jeu.Phase.ECHEC, "Délai du lion")
 	clavier()

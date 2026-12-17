@@ -1,0 +1,49 @@
+extends Node
+
+# Un répertoire de données dédié protège les parties du joueur.
+var jeu := preload("res://bethleem/bethleem.tscn").instantiate()
+
+func _ready() -> void:
+	if not OS.get_user_data_dir().contains("/.local/test-"):
+		printerr("Utiliser le script vues.sh pour isoler les sauvegardes.")
+		get_tree().quit(1)
+		return
+	DirAccess.make_dir_recursive_absolute("user://vues")
+	var accueil := preload("res://bethleem/accueil.tscn").instantiate()
+	add_child(accueil)
+	await photo("accueil")
+	accueil.free()
+	add_child(jeu)
+	await photo("depart")
+	for lieu in jeu.LIEUX:
+		jeu.zone = lieu
+		jeu._placer(jeu.Plan.CENTRES[lieu] + Vector3(0,0,1.3), 0.0)
+		await photo(lieu)
+	jeu.zone = ""
+	jeu._placer(Vector3(-2,0,7), -0.27)
+	await photo("matin")
+	jeu._placer(Vector3(1,0,9.3), -0.15)
+	jeu.agir("parler/isai")
+	await photo("dialogue")
+	jeu.agir("journal")
+	await photo("journal")
+	jeu.agir("attendre/18")
+	jeu._placer(Vector3(-2,0,7), -0.27)
+	await photo("soir")
+	jeu.agir("attendre/22")
+	await photo("nuit")
+	jeu.agir("attendre/8")
+	jeu._placer(Vector3(0,0,-14.5), 0.0)
+	jeu.agir("troupeau")
+	await photo("lion")
+	print("Vues dans ", ProjectSettings.globalize_path("user://vues"))
+	get_tree().quit()
+
+func photo(nom: String) -> void:
+	for i in 4:
+		await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	var fichier := "user://vues/" + nom + ".png"
+	var sortie := get_viewport().get_texture().get_image().save_png(fichier)
+	if sortie != OK:
+		get_tree().quit(1)

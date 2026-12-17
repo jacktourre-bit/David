@@ -2,6 +2,12 @@
 
 Ce fichier dit où en est le jeu, pourquoi il n'est pas bon, et quoi faire, dans l'ordre.
 
+## Objectif
+
+L'auteur veut **un vrai RPG**, pas une suite de mini-jeux. La cible est celle du [cahier des charges](Cahier_des_Charges_David_L_Elu_RPG_Solo.md) : un RPG d'action solo à la troisième personne où l'on dirige David dans des lieux à explorer, où l'on combat, où l'on parle aux personnages, où l'on progresse (foi, compétences, équipement) et où l'on suit des quêtes principales et secondaires.
+
+Un lot est réussi s'il rapproche le jeu de cette cible. Les quatre piliers à faire exister, dans cet ordre : **se déplacer et explorer**, **combattre**, **progresser**, **suivre des quêtes et dialoguer**.
+
 ## État actuel
 
 *David, l'Élu* est un jeu Godot 4.7.2 exporté pour le web : https://david-l-elu.vercel.app/jeu/
@@ -95,14 +101,20 @@ Critère : chaque chapitre a son lieu, reconnaissable sur une capture sans lire 
 - Musique par acte, ambiances (vent, troupeau, foule), bruitages d'impact.
 - La harpe doit se jouer : des cordes à toucher, pas une barre de rythme.
 
-### 5. Profondeur de jeu
+### 5. Les systèmes du RPG
 
-À prendre dans les documents de conception, dans cet ordre :
+C'est ce lot qui fait du jeu un RPG. À prendre dans les documents de conception, dans cet ordre :
+
+0. Dialogues avec les personnages du lieu (choix de réponses, variables de `GameState`) et journal de quêtes ([29-mecaniques-de-quetes.md](29-mecaniques-de-quetes.md), [17-dialogues-cles.md](17-dialogues-cles.md)).
 
 1. Foi comme ressource visible et utile ([26-mecaniques-approfondies.md](26-mecaniques-approfondies.md)).
 2. Combat rapproché contre plusieurs ennemis ([09-ennemis-et-boss.md](09-ennemis-et-boss.md), [16-fiches-ennemis-detailles.md](16-fiches-ennemis-detailles.md)).
 3. Arbre de compétences réduit à une branche ([27-arbres-competences-detailles.md](27-arbres-competences-detailles.md)).
 4. Une quête secondaire par acte ([08-quetes-secondaires-completes.md](08-quetes-secondaires-completes.md)).
+5. Inventaire, équipement et artisanat ([13-armement-habillement-detaille.md](13-armement-habillement-detaille.md), [18-systeme-craft-et-materiaux.md](18-systeme-craft-et-materiaux.md)).
+6. Expérience, niveaux et équilibrage ([20-progression-et-equilibrage-6h.md](20-progression-et-equilibrage-6h.md)).
+
+Critère : dans l'acte I, on peut parler à un personnage, accepter une quête secondaire, combattre, gagner un point de compétence et le dépenser.
 
 ### 6. Finitions
 

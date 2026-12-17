@@ -42,3 +42,11 @@ Tout reste fidèle au récit biblique. La mythologie cananéenne sert d’opposi
 Le [fichier Blender 5.3.1](art/david/David-Appuis.blend) et la [galerie hors ligne](art/david/index.html) accompagnent le prototype. Cette étude anatomique d’après Michel-Ange est indépendante du jeu 2D. La sculpture possède un squelette de 67 os, racine comprise, et une action de 64 images. Les poses de Vitruve sont des maillages statiques distincts dans deux collections masquées. Les [crédits et consignes](art/david/Credits.txt) précisent les sources sous CC BY 4.0 et les limites de l’animation.
 
 [Planche de Vitruve](art/david/Vitruve.png) · [Trois vues](art/david/Vues.png) · [Déroulé du pas](art/david/Pas.mp4) · [Mesures des contacts](art/david/Controles.csv)
+
+## Version web et déploiement Vercel
+
+Le dépôt inclut l’export web du jeu et la page d’accueil. Sur Vercel, importer ce dépôt en gardant la racine du projet. Le fichier `vercel.json` lance `node build.mjs` et publie le répertoire `dist`. La démo fonctionne sur `/jeu/` et les planches et le fichier Blender se trouvent sous `/atelier/`.
+
+Pour tester en local, lancer `node build.mjs` puis `python3 -m http.server 4176 --directory dist`. Ouvrir http://localhost:4176/ dans un navigateur compatible WebGL 2. Sur téléphone, privilégier le mode paysage.
+
+Après une modification du jeu, installer les modèles d’export officiels de Godot 4.7.2, puis exécuter `godot --headless --path godot --export-release Web` et reconstruire le site. Le préréglage Web utilise un seul fil d’exécution. Le moteur est distribué sous [licence MIT](https://godotengine.org/license/). Voir aussi les [licences des bibliothèques tierces](https://github.com/godotengine/godot/blob/4.7.2-stable/COPYRIGHT.txt).

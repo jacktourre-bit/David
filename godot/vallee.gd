@@ -81,7 +81,7 @@ const CHAPITRES := [
 			{"texte": "Abattre le poteau", "foi": 0,
 				"issue": "Le poteau tombe sous ta hache. Le peuple se tait, sans comprendre."}]},
 
-	{"acte": 4, "titre": "Le toit du palais", "scene": "toit", "genre": Genre.CHOIX, "nuit": 0.34, "cle": "bethsabee",
+	{"acte": 4, "titre": "Le toit du palais", "scene": "toit", "genre": Genre.CHOIX, "nuit": 0.55, "cle": "bethsabee",
 		"ciel": Color("6b4a6e"),
 		"voix": "L’armée assiège Rabba. Tu es resté à Jérusalem.",
 		"consigne": "Du toit, tu aperçois Bethsabée, la femme d’Urie.", "bouton": "Choisir",

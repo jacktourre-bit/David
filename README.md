@@ -2,7 +2,9 @@
 
 ## Campagne jouable
 
-La scène [La vallée d’Éla](godot/vallee.tscn) raconte la vie de David en quatre actes et un épilogue, soit dix-huit chapitres en 2D. Une partie dure une quinzaine de minutes. Le jeu fonctionne hors ligne. Ses illustrations et ses sons sont générés dans Godot.
+La scène [La vallée d’Éla](godot/vallee.tscn) raconte la vie de David en quatre actes et un épilogue, soit dix-huit chapitres en 3D. Une partie dure une quinzaine de minutes. Le jeu fonctionne hors ligne. Ses décors et ses sons sont générés dans Godot.
+
+Le monde 3D est décrit dans [godot/monde.gd](godot/monde.gd) : vallée, lumière, caméra et David articulé. Chaque acte construit ses décors en volumes simples dans [godot/decors](godot/decors) à partir des briques de [godot/formes.gd](godot/formes.gd). L’interface reste en 2D au-dessus du monde, dans [godot/hud.gd](godot/hud.gd). La règle du jeu est dans [godot/vallee.gd](godot/vallee.gd).
 
 **Pour jouer**, importer [godot/project.godot](godot/project.godot) dans Godot 4.7.2 et appuyer sur **F5**. Depuis la racine du dépôt, on peut aussi lancer `godot --path godot`.
 
@@ -24,7 +26,7 @@ Après chaque chapitre, la partie est enregistrée dans `user://savegame.dat` av
 
 ## Point d’avancement
 
-La campagne se joue du premier chapitre à l’épilogue, au clavier, à la souris et au toucher. Elle reste une version courte en 2D du projet décrit ci-dessous : les déplacements libres, les combats 3D, l’artisanat, les quêtes secondaires, l’intégration du personnage habillé et les builds pour iOS et Android restent à réaliser. Les durées du projet de campagne sont des objectifs de conception, pas celles de cette version.
+La campagne se joue du premier chapitre à l’épilogue, au clavier, à la souris et au toucher. Elle reste une version courte du projet décrit ci-dessous, jouée sur un plateau 3D à caméra fixe : les déplacements libres, les combats au corps à corps, l’artisanat, les quêtes secondaires, l’intégration du personnage habillé et les builds pour iOS et Android restent à réaliser. Les durées du projet de campagne sont des objectifs de conception, pas celles de cette version.
 
 Sous Linux avec Godot 4.7.2, lancer `sh godot/tests/test.sh` pour contrôler deux parties complètes en mode sans écran : la voie fidèle, puis la voie de la chute. Ce test utilise une sauvegarde isolée. Il couvre la pause, les échecs par délai et par manque de pierres, la reprise après fermeture, les gardes, les choix, le chapitre conditionnel, les fins et la nouvelle partie. Les contrôles tactiles y sont simulés. La commande `xvfb-run godot --path godot res://tests/planches.tscn` enregistre une capture de chaque chapitre dans `user://planches`. Le son et la prise en main sur téléphone restent à valider sur appareil.
 
@@ -44,7 +46,7 @@ Tout reste fidèle au récit biblique. La mythologie cananéenne sert d’opposi
 
 ## Étude 3D du personnage
 
-Le [fichier Blender 5.3.1](art/david/David-Appuis.blend) et la [galerie hors ligne](art/david/index.html) accompagnent le prototype. Le jeu affiche le David articulé sans socle dans un décor 2D. Le pas est animé dans un SubViewport Godot et la fronde reste en 2D. La sculpture possède un squelette de 67 os, racine comprise, et une action de 64 images. Les poses de Vitruve sont des maillages statiques distincts dans deux collections masquées. Les [crédits et consignes](art/david/Credits.txt) précisent les sources sous CC BY 4.0 et les limites de l’animation.
+Le [fichier Blender 5.3.1](art/david/David-Appuis.blend) et la [galerie hors ligne](art/david/index.html) accompagnent le prototype. Le jeu place le David articulé sans socle dans la vallée 3D. Il entre en scène en marchant et marque le pas pendant les épreuves. La sculpture possède un squelette de 67 os, racine comprise, et une action de 64 images. Les poses de Vitruve sont des maillages statiques distincts dans deux collections masquées. Les [crédits et consignes](art/david/Credits.txt) précisent les sources sous CC BY 4.0 et les limites de l’animation.
 
 [Planche de Vitruve](art/david/Vitruve.png) · [Trois vues](art/david/Vues.png) · [Déroulé du pas](art/david/Pas.mp4) · [Mesures des contacts](art/david/Controles.csv)
 

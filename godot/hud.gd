@@ -118,7 +118,7 @@ func hud() -> void:
 			disque(200+i*42,656,13,OR if i < jeu.pierres else PETROLE)
 		var consigne: String = c.get("attente","Attends que le bouclier baisse") if jeu.garde() > 0.48 else "Tire quand le viseur devient vert"
 		if jeu.touches > 1 and jeu.garde() <= 0.48:
-			consigne = "Encore %d jeu.pierres au but" % jeu.touches
+			consigne = "Encore %d pierres au but" % jeu.touches
 		texte_ajuste(consigne,404,661,28,BLANC,560,true)
 		var restant: float = maxf(0,jeu.limite()-jeu.duree)
 		texte("%d s" % ceili(restant),1005,666,31,OR,205)

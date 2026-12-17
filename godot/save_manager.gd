@@ -11,7 +11,9 @@ func save_game() -> bool:
 		"strength": GameState.strength,
 		"has_met_samuel": GameState.has_met_samuel,
 		"goliath_defeated": GameState.goliath_defeated,
-		"current_act": GameState.current_act
+		"current_act": GameState.current_act,
+		"choix": GameState.choix,
+		"parties": GameState.parties
 	}
 	
 	var json_string := JSON.stringify(data)
@@ -52,17 +54,27 @@ func load_game() -> bool:
 	for key in ["has_oil", "has_met_samuel", "goliath_defeated"]:
 		if data.has(key) and typeof(data[key]) != TYPE_BOOL:
 			return false
-	for key in ["checkpoint", "faith", "strength", "current_act"]:
+	for key in ["checkpoint", "faith", "strength", "current_act", "parties"]:
 		if data.has(key) and typeof(data[key]) not in [TYPE_INT, TYPE_FLOAT]:
 			return false
-	GameState.checkpoint = clampi(int(data.get("checkpoint", 0)), 0, 4)
-	
+	var choix := {}
+	if data.has("choix"):
+		if typeof(data["choix"]) != TYPE_DICTIONARY:
+			return false
+		for cle in data["choix"]:
+			if typeof(data["choix"][cle]) not in [TYPE_INT, TYPE_FLOAT]:
+				return false
+			choix[String(cle)] = clampi(int(data["choix"][cle]), 0, 1)
+	# Le jeu borne lui-même le chapitre à la longueur de la campagne.
+	GameState.checkpoint = maxi(int(data.get("checkpoint", 0)), 0)
+	GameState.choix = choix
+	GameState.parties = maxi(int(data.get("parties", 0)), 0)
 	GameState.has_oil = data.get("has_oil", false)
-	GameState.faith = data.get("faith", 0)
-	GameState.strength = data.get("strength", 2)
+	GameState.faith = maxi(int(data.get("faith", 0)), 0)
+	GameState.strength = int(data.get("strength", 2))
 	GameState.has_met_samuel = data.get("has_met_samuel", false)
 	GameState.goliath_defeated = data.get("goliath_defeated", false)
-	GameState.current_act = data.get("current_act", 1)
+	GameState.current_act = int(data.get("current_act", 1))
 	
 	print("Sauvegarde chiffrée + compressée chargée")
 	return true

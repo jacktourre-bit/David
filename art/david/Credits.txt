@@ -37,3 +37,31 @@ La silhouette a été redressée. Les bras et les mains ont été redessinés en
 Carré de 1,953 m de côté. Origine du carré (−0,9765 m, 0 m) en bas à gauche dans le plan XZ.
 Cercle de rayon 1,143783 m et de centre (0 m, 1,122758 m).
 Abduction dans la pose ouverte de 25,5° pour les bras au-dessus de l’horizontale et de 23,5° pour les jambes par rapport à la verticale.
+
+Mobilier des trois maisons de Bethléem
+Kay Lousberg — KayKit, Dungeon Remastered 1.0 — CC0 1.0
+https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0
+https://creativecommons.org/publicdomain/zero/1.0/
+Modèles table_long, stool, bed_frame, trunk_medium_A, plate et box_small.
+Regroupés dans mobilier.glb avec un nuancier partagé et une finition mate.
+
+Personnages de Bethléem — Ultimate Animated Character Pack, Quaternius.
+Licence CC0 1.0 universelle · https://creativecommons.org/publicdomain/zero/1.0/
+https://quaternius.com/
+Sources GLB des modèles Casual_Male, Casual_Female et OldClassy_Male
+https://github.com/Yametech12/ghostname-3d-assets/tree/3ba341c4346e7833da316f4f8b127d349ca89041/models
+Adaptation pour le jeu — coiffures et vêtements, sandales, sacoche, fronde,
+proportions, palette et sélection de quatre animations sur une armature commune.
+
+Animaux des pâturages • Brebis et lion
+Modèles originaux créés pour Bethléem, sous CC0 1.0.
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Murs, fenêtres et portes de Bethléem · Kay Lousberg (https://kaylousberg.com/)
+KayKit : Dungeon Remastered 1.0, modèles wall, wall_window_open et wall_doorway.
+https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0
+Domaine public CC0 1.0 · https://creativecommons.org/publicdomain/zero/1.0/
+Adaptation des teintes au calcaire de Judée et du bois, palette convertie en couleurs de sommet.
+
+Titres — Cinzel, SIL Open Font License 1.1, voir godot/bethleem/interface/Cinzel-Licence.txt
+https://github.com/google/fonts/tree/main/ofl/cinzel

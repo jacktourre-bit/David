@@ -36,3 +36,9 @@ Durée cible : **5h30 à 7h** (histoire principale ~3h30-4h + secondaire et expl
 - Secondaires, exploration, collectibles, purifications : 90-120 min
 
 Tout reste fidèle au récit biblique. La mythologie cananéenne sert d’opposition.
+
+## Étude 3D du personnage
+
+Le [fichier Blender 5.3.1](art/david/David-Appuis.blend) et la [galerie hors ligne](art/david/index.html) accompagnent le prototype. Cette étude anatomique d’après Michel-Ange est indépendante du jeu 2D. La sculpture possède un squelette de 67 os, racine comprise, et une action de 64 images. Les poses de Vitruve sont des maillages statiques distincts dans deux collections masquées. Les [crédits et consignes](art/david/Credits.txt) précisent les sources sous CC BY 4.0 et les limites de l’animation.
+
+[Planche de Vitruve](art/david/Vitruve.png) · [Trois vues](art/david/Vues.png) · [Déroulé du pas](art/david/Pas.mp4) · [Mesures des contacts](art/david/Controles.csv)

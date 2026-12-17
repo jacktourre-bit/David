@@ -1,0 +1,39 @@
+DAVID • Étude d’après Michel-Ange (1501–1504)
+
+Adaptation diffusée sous licence Creative Commons Attribution 4.0
+https://creativecommons.org/licenses/by/4.0/
+
+Corps — 3DWP, David By Michelangelo Statue (CC BY), d’après la numérisation de Jerry Fisher (jerry7171).
+https://sketchfab.com/3d-models/1b66111148ba4869bc6fc1d443e81f77
+https://www.thingiverse.com/thing:502300
+
+Tête — Thomas Flynn, Head Of Michelangelo's David, Optimised (CC BY), d’après le scan du Statens Museum for Kunst (SMK, CC0) d’un moulage de 1899.
+https://sketchfab.com/3d-models/d29af50360624e5e9b1855666475380d
+https://www.myminifactory.com/object/3d-print-head-of-michelangelo-s-david-52645
+
+Fichiers sources obtenus via Objaverse (Allen Institute for AI).
+https://huggingface.co/datasets/allenai/objaverse
+
+Adaptation de David-Volume dans Blender 5.3.1
+Sculpture sans socle ni soutien du mollet. Pieds, ongles et orteils remodelés, jonction du talon à la cheville adoucie. Appuis à plat, jambes repositionnées et muscles légèrement marqués. Les pieds et les zones reconstruites sont des interprétations de la sculpture.
+Référence pour les pieds https://commons.wikimedia.org/wiki/Special:Redirect/page/62994270
+
+Animation de contrôle à 24 images par seconde
+1   Debout, appuis à plat
+16  Élévation sur les avant-pieds, talons levés
+28  Retour à plat
+40  Contact du talon droit
+48  Transfert du poids sur le pied droit
+56  Talon décollé
+64  Poussée des orteils, arrivée du talon gauche
+
+La démonstration comporte un pas isolé. Le haut du corps conserve la pose de la sculpture, dont les mains restent en contact avec le corps. Pour animer librement les bras, il faudra les détacher et revoir leur pondération.
+
+Dans Blender, sélectionner l’armature David • Appuis, passer en mode Pose et activer les superpositions avec Maj + Alt + Z ou le bouton des deux cercles. Foot commande la cheville, Toes l’avant-pied et Digit.01 à Digit.05 les cinq orteils du gros au petit. R désigne le côté droit du personnage, L le gauche. Les images clés de l’action commandent les orteils ensemble. Les dix commandes individuelles permettent d’ajouter des nuances.
+Les études de proportions se trouvent dans les deux collections Vitruve, masquées par défaut. Isoler ces collections dans la vue 3D pour voir les deux poses de face. La planche sépia représente les projections de ces deux formes. Les vues de face, de profil et de dos montrent la sculpture articulée. Les détails isolent le pied droit évalué dans Blender.
+Vitruve — deux études statiques en mètres, axe Z en haut, vue orthographique depuis −Y.
+Adaptation du David de Michel-Ange, d’après les sources et la licence CC BY 4.0 de David-Volume (3DWP, Jerry Fisher, Thomas Flynn, Statens Museum for Kunst).
+La silhouette a été redressée. Les bras et les mains ont été redessinés en volume pour délier les bras de la sculpture, les jambes partiellement symétrisées et les appuis rapprochés. Ce sont deux maillages indépendants destinés à la planche, sans armature.
+Carré de 1,953 m de côté. Origine du carré (−0,9765 m, 0 m) en bas à gauche dans le plan XZ.
+Cercle de rayon 1,143783 m et de centre (0 m, 1,122758 m).
+Abduction dans la pose ouverte de 25,5° pour les bras au-dessus de l’horizontale et de 23,5° pour les jambes par rapport à la verticale.

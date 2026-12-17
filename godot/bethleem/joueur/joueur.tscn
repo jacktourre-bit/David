@@ -1,0 +1,30 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://bethleem/joueur/joueur.gd" id="1_joueur"]
+[ext_resource type="Script" path="res://bethleem/joueur/manche.gd" id="2_manche"]
+
+[sub_resource type="CapsuleShape3D" id="Capsule_berger"]
+radius = 0.34
+height = 1.7
+
+[node name="David" type="CharacterBody3D"]
+collision_layer = 2
+collision_mask = 1
+floor_snap_length = 0.22
+script = ExtResource("1_joueur")
+
+[node name="Corps" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.85, 0)
+shape = SubResource("Capsule_berger")
+
+[node name="Camera" type="Camera3D" parent="."]
+current = true
+fov = 55.0
+near = 0.06
+far = 84.0
+
+[node name="Commandes" type="CanvasLayer" parent="."]
+layer = 1
+
+[node name="Manche" type="Node2D" parent="Commandes"]
+script = ExtResource("2_manche")

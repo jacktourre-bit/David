@@ -86,6 +86,10 @@ func _ready() -> void:
 		push_error("Utiliser tests/test.sh dans un dossier de données vierge.")
 		get_tree().quit(2)
 		return
+	# La scène principale doit porter le script du jeu, comme au lancement réel.
+	var scene: Node = load("res://vallee.tscn").instantiate()
+	verifier(scene is Jeu, "Scène principale")
+	scene.free()
 	demarrer()
 	await get_tree().process_frame
 	verifier(jeu.chapitre == 0, "Ouverture")

@@ -1,0 +1,74 @@
+extends Node3D
+## Une armature partagée et des pièces de costume interchangeables.
+## Le personnage regarde vers -Z. Son parent s’occupe de la physique.
+
+const MODELE := preload("res://bethleem/personnages/villageois.glb")
+# Taille, accessoires, puis teint, tunique, bas, cheveux, châle et galon.
+const TENUES := {
+	"david": [1.70, ["Tunique", "Boucles", "Sacoche", "Fronde"], "ca8456", "f8dca6", "966239", "733523", "116477", "e6ad58"],
+	"isai": [1.74, ["Robe", "Tempes", "Barbe", "Coiffe"], "b97850", "dcb480", "795539", "ece1c7", "913f2a", "ebcc89"],
+	"eliab": [1.82, ["Tunique", "Boucles", "Barbe"], "ba7650", "914234", "6b4432", "372225", "e5b263", "ffe3a2"],
+	"abinadab": [1.78, ["Tunique", "Tempes", "Coiffe"], "cc8956", "758043", "533a2a", "422221", "d79943", "ebdcac"],
+	"potier": [1.73, ["Tunique", "Tempes", "Barbe"], "aa6342", "426371", "553935", "38211e", "c86530", "e9c691"],
+	"voisine": [1.68, ["Robe", "Nattes", "Coiffe"], "ca855d", "527688", "455669", "402820", "eec992", "a6402c"],
+	"enfant": [1.24, ["Tunique", "Boucles"], "d48b5f", "edaf48", "86513a", "422825", "99523a", "f6df9e"],
+}
+
+var _lecteur: AnimationPlayer
+var _taille: float
+
+
+func configurer(id: String) -> void:
+	var tenue: Array = TENUES[id]
+	_taille = tenue[0]
+	var corps := MODELE.instantiate() as Node3D
+	add_child(corps)
+	corps.rotation.y = PI
+	corps.scale = Vector3.ONE * (_taille / 3.11)
+	corps.position.y = 0.06 * corps.scale.y
+	# Les UV du modèle pointent vers le centre d’une des douze
+	# couleurs du costume. Un seul matériau par personnage.
+	var teintes := [tenue[2], "281d22", tenue[3], tenue[4], "623f30", tenue[5], tenue[6],
+		tenue[7], "e4aa50", "502d22", "99542e", Color(tenue[6]).lightened(0.13).to_html()]
+	var palette := Image.create_empty(16, 1, false, Image.FORMAT_RGB8)
+	for i in teintes.size():
+		palette.set_pixel(i, 0, Color(teintes[i]))
+	var mat := StandardMaterial3D.new()
+	mat.albedo_texture = ImageTexture.create_from_image(palette)
+	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.roughness = 0.91
+	var squelette := corps.get_node("Villageois/Skeleton3D") as Skeleton3D
+	for piece in squelette.get_children():
+		if piece.name == &"Corps" or String(piece.name) in tenue[1]:
+			piece.material_override = mat
+		else:
+			piece.free()
+	_lecteur = corps.get_node("AnimationPlayer") as AnimationPlayer
+	_lecteur.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+	for nom in ["Repos", "Marche", "Course"]:
+		_lecteur.get_animation(nom).loop_mode = Animation.LOOP_LINEAR
+	_lecteur.play("Repos")
+	_lecteur.seek(0.1 * (id.hash() % 30), true)
+
+
+func animer(vitesse: float, delta: float) -> void:
+	if _lecteur.current_animation != "Lancer":
+		var nom := "Repos"
+		var cadence := 1.0
+		var allure := vitesse * 1.70 / _taille
+		if allure > 2.4:
+			nom = "Course"
+			cadence = clampf(allure / 2.35, 1.2, 2.35)
+		elif allure > 0.06:
+			nom = "Marche"
+			cadence = clampf(allure / 1.06, 0.60, 2.0)
+		if _lecteur.current_animation != nom:
+			_lecteur.play(nom, 0.14)
+		_lecteur.speed_scale = cadence
+	_lecteur.advance(delta)
+
+
+func tirer() -> void:
+	_lecteur.speed_scale = 1.85
+	_lecteur.play("Lancer", 0.05)

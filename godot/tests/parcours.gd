@@ -12,6 +12,8 @@ func verifier(ok: bool, detail: String) -> void:
 func toucher(x := 640, y := 645) -> void:
 	var evenement := InputEventScreenTouch.new()
 	evenement.pressed = true
+	# Safari sur iPhone numérote les doigts avec des identifiants arbitraires, jamais 0.
+	evenement.index = 7
 	evenement.position = Vector2(x, y)
 	jeu._input(evenement)
 

@@ -391,7 +391,7 @@ func _input(event: InputEvent) -> void:
 			KEY_RIGHT, KEY_2, KEY_KP_2: choisir(1)
 			KEY_P, KEY_ESCAPE: pause = not pause
 			KEY_M: basculer_son()
-	elif (event is InputEventScreenTouch and event.pressed and event.index == 0) or (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT):
+	elif (event is InputEventScreenTouch and event.pressed) or (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT):
 		if event.position.y < 106 and event.position.x > 1150:
 			pause = not pause
 		elif event.position.y < 106 and event.position.x > 1030:

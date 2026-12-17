@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource path="res://bethleem/bethleem.gd" type="Script" id="1"]
+[ext_resource path="res://bethleem/village/village.tscn" type="PackedScene" id="2"]
+[ext_resource path="res://bethleem/interieurs/interieurs.tscn" type="PackedScene" id="3"]
+[ext_resource path="res://bethleem/joueur/joueur.tscn" type="PackedScene" id="4"]
+[ext_resource path="res://bethleem/habitants/population.gd" type="Script" id="5"]
+[ext_resource path="res://bethleem/horloge.gd" type="Script" id="6"]
+[ext_resource path="res://bethleem/quetes/paturage.tscn" type="PackedScene" id="7"]
+[ext_resource path="res://bethleem/interface/tableau.gd" type="Script" id="8"]
+
+[node name="Bethleem" type="Node3D"]
+script = ExtResource("1")
+[node name="Village" parent="." instance=ExtResource("2")]
+[node name="Interieurs" parent="." instance=ExtResource("3")]
+[node name="Paturage" parent="." instance=ExtResource("7")]
+[node name="Horloge" type="Node3D" parent="."]
+script = ExtResource("6")
+[node name="Population" type="Node3D" parent="."]
+script = ExtResource("5")
+[node name="Joueur" parent="." instance=ExtResource("4")]
+[node name="Interface" type="CanvasLayer" parent="."]
+layer = 3
+[node name="Tableau" type="Control" parent="Interface"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("8")

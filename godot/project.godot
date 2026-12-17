@@ -1,0 +1,27 @@
+; Godot 4
+config_version=5
+
+[application]
+config/name="David - L'Élu"
+run/main_scene="res://vallee.tscn"
+config/features=PackedStringArray("4.4", "GL Compatibility")
+run/max_fps=60
+
+[autoload]
+GameState="*res://game_state.gd"
+SaveManager="*res://save_manager.gd"
+
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="keep"
+window/handheld/orientation=0
+
+[input_devices]
+pointing/emulate_mouse_from_touch=false
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.06, 0.1, 0.13, 1)

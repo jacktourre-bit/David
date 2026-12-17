@@ -8,18 +8,32 @@ static func ecrire(zone: String, position: Vector3, angle: float, heure: float, 
 	var fichier := FileAccess.open(FICHIER + ".tmp", FileAccess.WRITE)
 	if not fichier:
 		return false
-	fichier.store_string(JSON.stringify({
+	var texte := JSON.stringify({
 		"version": 1, "zone": zone, "x": position.x, "z": position.z,
 		"angle": angle, "heure": heure, "suivi": suivi, "quetes": quetes
-	}))
+	})
+	fichier.store_string(texte)
 	var erreur := fichier.get_error()
 	fichier.close()
-	return erreur == OK and DirAccess.rename_absolute(FICHIER + ".tmp", FICHIER) == OK
+	var ok := erreur == OK and DirAccess.rename_absolute(FICHIER + ".tmp", FICHIER) == OK
+	if OS.has_feature("web"):
+		# La synchronisation du système de fichiers web peut se terminer après
+		# un rechargement. Conserver aussi le dernier état de façon synchrone.
+		var commande := "try { localStorage.setItem('david.bethleem.1', %s); true } catch (_) { false }"
+		return JavaScriptBridge.eval(commande % JSON.stringify(texte)) == true
+	return ok
 
 static func lire() -> Dictionary:
-	if not FileAccess.file_exists(FICHIER):
-		return {}
-	var contenu: Variant = JSON.parse_string(FileAccess.get_file_as_string(FICHIER))
+	var texte := ""
+	if OS.has_feature("web"):
+		var copie: Variant = JavaScriptBridge.eval("try { localStorage.getItem('david.bethleem.1') } catch (_) { null }")
+		if copie is String:
+			texte = copie
+	if texte.is_empty():
+		if not FileAccess.file_exists(FICHIER):
+			return {}
+		texte = FileAccess.get_file_as_string(FICHIER)
+	var contenu: Variant = JSON.parse_string(texte)
 	if not contenu is Dictionary or contenu.get("version") != 1:
 		return {}
 	var zone: Variant = contenu.get("zone")

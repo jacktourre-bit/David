@@ -23,7 +23,7 @@ L’accueil `godot/bethleem/accueil.tscn` ouvre soit `bethleem.tscn`, soit la sc
 - Dans `godot/bethleem/`, `bethleem.gd` coordonne les portes, la proximité, la pause et la reprise. `plan.gd` fixe les repères en mètres dans le plan XZ. Le nord correspond à −Z.
 - `village/` et `interieurs/` construisent les décors et leurs collisions. Après tout déplacement de meuble ou de bâtiment, vérifier aussi les emprises transmises à `habitants/navigation.gd`.
 - `joueur/` gère les entrées, la physique et la caméra. `personnages/` partage l’armature. `habitants/` contient les horaires et les trajets. `horloge.gd` règle la lumière et le cycle de 900 secondes.
-- `quetes/` regroupe le suivi, les dialogues et le pâturage. `interface/` dessine l’accueil et les commandes. `sauvegarde.gd` isole la partie dans `user://bethleem.json`, version 1. Conserver les identifiants des conversations et des étapes.
+- `quetes/` regroupe le suivi, les dialogues et le pâturage. `interface/` dessine l’accueil et les commandes. `sauvegarde.gd` isole la partie dans `user://bethleem.json`, version 1. Sur le web, maintenir aussi la copie synchrone dans localStorage sous la clé `david.bethleem.1`. Conserver les identifiants des conversations et des étapes.
 - `sh godot/tests/test.sh` lance les deux modes avec des données temporaires. `xvfb-run -a sh godot/tests/vues.sh` enregistre les vues du village et indique le dossier de sortie. Les captures de référence sont dans `docs/bethleem/`. Sur le site local, `/jeu/?parcours=1` affiche dans la console du navigateur les positions, actions et étapes pour contrôler un trajet sans modifier le jeu.
 
 ### Récit historique

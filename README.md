@@ -19,7 +19,7 @@ Dans [le village](godot/bethleem/bethleem.tscn), David commence chez Isaï. Choi
 
 Le losange doré indique la cible suivie. Les points verts représentent les habitants dehors. Une journée dure quinze minutes de jeu actif. Le menu permet aussi d’attendre 8 h, 18 h ou 22 h. Les habitants rentrent dormir la nuit. Les choix changent les répliques et certains rapportent des points de foi.
 
-**Sauvegarder et quitter** ramène à l’accueil. Relancer Bethléem reprend la position, la caméra, l’heure, les quêtes et les conversations dans le même navigateur si le stockage local est disponible. La sauvegarde automatique utilise `user://bethleem.json`. Le récit conserve son fichier séparé. Pour l’instant, seul Bethléem est explorable librement. La progression entre les deux modes est indépendante.
+**Sauvegarder et quitter** ramène à l’accueil. Relancer Bethléem reprend la position, la caméra, l’heure, les quêtes et les conversations dans le même navigateur si le stockage local est disponible. La sauvegarde automatique utilise `user://bethleem.json`. Sur le web, le jeu lit en priorité la copie locale synchrone `david.bethleem.1` pour retrouver la dernière action même après un rechargement rapide. Le récit conserve son fichier séparé. Pour l’instant, seul Bethléem est explorable librement. La progression entre les deux modes est indépendante.
 
 ## Récit en dix-huit chapitres
 

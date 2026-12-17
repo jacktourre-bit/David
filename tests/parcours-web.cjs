@@ -107,10 +107,14 @@ async function parcours(navigateur) {
   await aller("x",0)
   await aller("z",-15)
   await agir("troupeau")
-  for (let i=0; i<2; i++) {
-    await attendre(() => etat.actions.includes("fronde"))
+  // La pierre en vol et le repli du lion masquent tous deux la commande.
+  // Une pression peut arriver durant cette transition sur un appareil lent.
+  for (let i=0; i<8 && etat.quetes.troupeau !== 3; i++) {
+    await attendre(() => etat.actions.includes("fronde") || etat.quetes.troupeau === 3)
+    if (etat.quetes.troupeau === 3) break
     await agir("fronde")
-    await page.waitForTimeout(800)
+    const tir = image
+    await attendre(() => image >= tir+2 || etat.quetes.troupeau === 3)
   }
   await attendre(() => etat.quetes.troupeau === 3)
   verifier.equal(etat.quetes.pain,3)
@@ -119,6 +123,7 @@ async function parcours(navigateur) {
   await attendre(() => etat.heure >= 18)
   const fin = etat
   await toucher(1180,60)
+  await attendre(() => etat.page === "pause")
   await page.touchscreen.tap(420,318)
   await page.waitForTimeout(4500)
   await ouvrir()

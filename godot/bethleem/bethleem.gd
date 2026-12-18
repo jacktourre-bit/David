@@ -32,6 +32,7 @@ var son := preload("res://bethleem/son/ambiance.gd").new()
 var samuel := preload("res://bethleem/samuel/prophete.gd").new()
 var personnes := {}
 var temps_onction := 0.0
+var portrait := preload("res://bethleem/joueur/portrait.gd").new()
 var pret := false
 var visee := preload("res://bethleem/joueur/visee.gd").new()
 
@@ -216,6 +217,8 @@ func _voisinage() -> void:
 			aviser(personne.prenom + "   ·   " + quetes.salut(personne.id, horloge.heure))
 
 func afficher(nom: String) -> void:
+	if page == "portrait":
+		portrait.restaurer(joueur)
 	page = nom
 	joueur.bloque = page != ""
 	tableau.boutons.clear()
@@ -261,6 +264,10 @@ func agir(cle: String) -> void:
 				aviser(d.etape + "  ·  " + d.direction)
 				enregistrer()
 		"pause": afficher("pause")
+		"portrait":
+			afficher("portrait")
+			portrait.ouvrir(joueur)
+		"cadre": portrait.cadrer(joueur, not portrait.proche)
 		"son":
 			son.muet = not son.muet
 			enregistrer()
@@ -338,6 +345,8 @@ func _input(e: InputEvent) -> void:
 			paturage.lancer(visee.global_position, cible)
 		return
 	var commande: String = tableau.toucher(e)
+	if page == "portrait" and commande == "":
+		portrait.tourner(joueur, e)
 	if e is InputEventKey and e.pressed and not e.echo:
 		if e.keycode in [KEY_ESCAPE, KEY_P]:
 			commande = "pause" if page == "" else "fermer"

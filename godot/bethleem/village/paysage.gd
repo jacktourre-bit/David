@@ -1,20 +1,26 @@
 extends RefCounted
 
 const Relief := preload("res://bethleem/village/relief.gd")
-const SABLE := Color("dcb078")
-const HERBE := Color("97a252")
+const SABLE := Color("e7bf8f")
+const HERBE := Color("939f54")
 const PIERRE := Color("bd9567")
-const FEUILLAGE := [Color("758442"), Color("465f3c"), Color("92a451"), Color("b1b458")]
+const FEUILLAGE := [Color("526e44"), Color("384f35"), Color("6b7b49")]
 const BOIS := Color("75523d")
 const ROC := [Vector2(1,0), Vector2(0.82,0.65), Vector2(0.34,0.98), Vector2(0,1.05)]
 const COUPE := [Vector2(0.44,-0.65),Vector2(0.96,-0.32),Vector2(1,0.2),Vector2(0.67,0.71),Vector2(0.03,0.95)]
 
+var feuilles := Relief.new()
 var m := Relief.new()
 var hasard := RandomNumberGenerator.new()
 
 func construire(village: Node3D) -> void:
 	hasard.seed = 1734
 	_sol(village)
+	feuilles.matiere.albedo_texture = preload("res://bethleem/village/rameau.webp")
+	feuilles.matiere.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	feuilles.matiere.alpha_scissor_threshold = 0.39
+	feuilles.matiere.cull_mode = BaseMaterial3D.CULL_DISABLED
+	hasard.seed = 1924
 	for i in 4:
 		var rot := Basis(Vector3.UP,PI*0.5*i)
 		# La collision du bord suit le muret continu, tout autour du plateau.
@@ -45,11 +51,16 @@ func construire(village: Node3D) -> void:
 		m.bloc(Vector3.UP*1.6,Vector3(0.36,3.2,0.36),BOIS)
 		m.tour(Vector3.UP*3.9,COUPE,[Color("365743"),Color("4e673c")],7,Vector3(1,hasard.randf_range(3.2,5.4),1))
 	m.livrer(village,"Oliviers")
+	feuilles.livrer(village,"Rameaux",false)
 
 func _olivier() -> void:
 	var taille := hasard.randf_range(0.9,1.35)
 	var fourche := Vector3(0.18,1.47,-0.04)*taille
-	m.barre(Vector3.DOWN*0.12,fourche,0.41,BOIS)
+	m.tour(Vector3.ZERO,[Vector2(0.43,-0.06),Vector2(0.28,0.31),Vector2(0.18,1.26)],[BOIS.darkened(0.28),BOIS],8,Vector3(1,taille,1))
+	m.barre(Vector3.UP*0.4*taille,fourche,0.32,BOIS)
+	for j in 6:
+		var racine := Vector3.RIGHT.rotated(Vector3.UP,j*1.05)*hasard.randf_range(0.34,0.83)
+		m.barre(Vector3.UP*0.21,racine-Vector3.UP*0.08,0.12,BOIS.darkened(0.2))
 	for i in 5:
 		var a := i*2.15
 		var branche := fourche+Vector3(cos(a),hasard.randf_range(1.0,1.75),sin(a))*taille
@@ -58,30 +69,68 @@ func _olivier() -> void:
 		m.barre(fourche,branche,0.17,BOIS)
 		var couleur: Color = FEUILLAGE[(i+hasard.randi_range(0,1))%3]
 		m.tour(branche,COUPE,[couleur.darkened(0.23),couleur,couleur.lightened(0.09),couleur.lightened(0.19)],
-			7,Vector3(1.45,1.07,1.15)*taille)
+			6,Vector3(1.13,0.85,0.98)*taille)
+		for j in 9:
+			var axe := Vector3.RIGHT.rotated(Vector3.UP,j*TAU/9.0)
+			var centre := branche + taille * (axe + Vector3.UP*hasard.randf_range(-0.49,0.71))
+			var x := axe.cross(Vector3.UP)*taille*1.05
+			var y := (Vector3.UP + axe*hasard.randf_range(-0.6,0.95))*taille*1.05
+			var points := [centre-x+y,centre+x+y,centre+x-y,centre-x-y]
+			feuilles.surface.set_normal(m.repere.basis * (axe + Vector3.UP*0.65).normalized())
+			for k in [0,1,2,0,2,3]:
+				feuilles.surface.set_uv([Vector2.ZERO,Vector2.RIGHT,Vector2.ONE,Vector2.DOWN][k])
+				feuilles.surface.add_vertex(m.repere * points[k])
 
 func _sol(village: Node3D) -> void:
-	# La poussière est plus claire aux abords des portes, sur la place et
-	# le long des sentiers. Un semis de galets souligne les bords du chemin.
+	# La carte des tons dessine les axes de passage. La texture répétée ajoute le
+	# grain du calcaire et les éclats de gravier sans multiplier les polygones.
+	const COINS := [Vector3(-1,0,-1),Vector3.FORWARD,Vector3.ZERO,Vector3.LEFT]
+	const TONS := [-69,-68,-1,-2]
+	var terre := Relief.new()
+	terre.matiere.albedo_texture = preload("res://bethleem/village/calcaire.webp")
+	terre.matiere.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	terre.surface.set_normal(Vector3.UP)
+	var herbes := Relief.new()
+	herbes.matiere.cull_mode = BaseMaterial3D.CULL_DISABLED
 	var tons: Array[Color] = []
+	var bruit := FastNoiseLite.new()
+	bruit.frequency = 0.28
+	bruit.seed = 655
 	for z in range(-33,34):
 		for x in range(-33,34):
 			var p := Vector3(x,0,z)
 			var axe := minf(absf(x+1.35*sin(z*0.32)),absf(z+sin(x*0.49)))
 			var rue := minf(axe,p.length()-3.6)
-			var jardin := smoothstep(1.5,4.2,rue+hasard.randf()*1.3)
-			var couleur := SABLE.lerp(HERBE,jardin*(0.6 if z > -11 else 1.0))
-			tons.append(couleur.darkened(hasard.randf()*0.08))
+			var grain := bruit.get_noise_2d(x,z)
+			var jardin := smoothstep(1.2,3.8,rue + grain * 2.8)
+			var couleur := SABLE.lerp(HERBE,jardin*(0.66 if z > -11 else 1.0))
+			var sillon := 0.09 if absf(axe-0.8)<0.36 and p.length()>4 else 0.0
+			var ombre := 0.35 * (1.0-smoothstep(1.0,2.7,p.length()))
+			tons.append(couleur.darkened(clampf(0.07 + grain*0.27 + sillon + ombre,-0.1,0.52)))
 			if z > -33 and x > -33:
-				m.parcelle(p - Vector3(1,0,1),[tons[-69],tons[-68],tons[-1],tons[-2]])
-			if hasard.randf()<0.11 and rue>1:
-				m.tour(p,ROC,[PIERRE.lightened(0.3)],5,Vector3(0.14,0.065,0.11))
-			if jardin>0.38 and hasard.randf()<0.48:
-				var haut := hasard.randf_range(0.13,0.41)
-				for k in 3:
-					var v := p+Vector3(hasard.randf(),0,hasard.randf())
-					var brin := v+Vector3(0.11*k-0.1,haut,0.05)
-					var orge := Color("dec767") if k==1 else Color("93913b")
-					m.face(v-Vector3.RIGHT*0.09,brin,brin+Vector3.RIGHT*0.03,v+Vector3.RIGHT*0.09,orge)
-					m.face(v+Vector3.BACK*0.09,brin,brin-Vector3.BACK*0.03,v-Vector3.BACK*0.09,orge)
+				for k in [0,1,2,0,2,3]:
+					var v: Vector3 = p + COINS[k]
+					terre.surface.set_color(tons[TONS[k]])
+					terre.surface.set_uv(Vector2(v.x,v.z)*0.18)
+					terre.surface.add_vertex(v)
+			if hasard.randf()<0.17 and rue>1:
+				var r := hasard.randf_range(0.04,0.17)
+				m.tour(p,ROC,[PIERRE.lightened(hasard.randf_range(0.06,0.34))],4,Vector3(r,r*0.41,r*0.77))
+			if jardin>0.29 and hasard.randf()<0.53:
+				var haut := hasard.randf_range(0.12,0.38)
+				var touffe := p+Vector3(hasard.randf(),0,hasard.randf())
+				for k in 6:
+					var direction := Vector3.RIGHT.rotated(Vector3.UP,k*2.39)
+					var v := touffe + direction*hasard.randf()*0.32
+					var brin := v+(direction*0.6 + Vector3.UP*hasard.randf_range(0.6,1.4))*haut
+					var orge := Color("ceb369") if k%3==1 else Color("82944a")
+					var bord := direction.cross(Vector3.UP)*0.043
+					herbes.surface.set_normal(Vector3.UP)
+					herbes.surface.set_color(orge.darkened(0.35))
+					herbes.surface.add_vertex(v-bord)
+					herbes.surface.add_vertex(v+bord)
+					herbes.surface.set_color(orge)
+					herbes.surface.add_vertex(brin)
+	herbes.livrer(village,"Herbes",false)
+	terre.livrer(village,"Chemins",false)
 	m.livrer(village,"Terres",false)

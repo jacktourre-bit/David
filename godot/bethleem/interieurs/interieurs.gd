@@ -17,6 +17,8 @@ var _meubles: Dictionary = {}
 var _fenetres: Array[OmniLight3D] = []
 var _lampe := StandardMaterial3D.new()
 var _jour := StandardMaterial3D.new()
+var _matieres := preload("res://bethleem/interieurs/matieres.gd").new()
+var _bois: Material
 var _piece: StaticBody3D
 var _decor: Decor
 
@@ -25,6 +27,10 @@ func _ready() -> void:
 	var lot := Mobilier.instantiate()
 	for meuble: MeshInstance3D in lot.get_children():
 		_meubles[meuble.name] = meuble.mesh
+		if not _bois:
+			var mat := meuble.get_active_material(0) as StandardMaterial3D
+			if mat and mat.albedo_texture:
+				_bois = _matieres.bois(mat.albedo_texture)
 	lot.free()
 	_lampe.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_lampe.albedo_color = Color("ffe28a")
@@ -37,19 +43,21 @@ func _ready() -> void:
 		_decor = Decor.new()
 		var couleur := PAON if id == "isai" else (ARGILE if id == "atelier" else Color("97384a"))
 		_bati(id, couleur)
+		_decor.toile = true
 		_tapis(couleur)
 		_lit(-2.5, couleur)
 		if id != "atelier":
 			_lit(2.5, couleur)
 		if id == "isai":
 			_lit(4, couleur)
+		_decor.toile = false
 		_repas()
 		_etagere(id, couleur)
 		match id:
 			"atelier": _potier()
 			"voisine": _four()
 			"isai": _berger()
-		_decor.poser(_piece)
+		_decor.poser(_piece, _matieres.matiere)
 	_decor = null
 	regler_heure(8)
 
@@ -84,6 +92,7 @@ func _collision(p: Vector3, taille: Vector3, pour_navigation := true) -> void:
 func _meuble(nom: String, p: Vector3, echelle: Vector3, angle := 0.0) -> void:
 	var meuble := MeshInstance3D.new()
 	meuble.mesh = _meubles[nom]
+	meuble.material_override = _bois
 	meuble.position = p
 	meuble.rotation.y = angle
 	meuble.scale = echelle
@@ -112,10 +121,18 @@ func _lueur(p: Vector3, taille: Vector3, couleur: Color, rayon: float, energie: 
 func _bati(id: String, couleur: Color) -> void:
 	_collision(Vector3(0,-.1,0), Vector3(10,.2,10), false)
 	_decor.bloc(Vector3(0,-.12,0), Vector3(10,.21,10), BOIS)
-	for i in 10:
-		for j in 10:
-			var pierre := Color("d2a571").darkened((i*3+j*5)%7 * .013)
-			_decor.bloc(Vector3(i-4.5,-.05,j-4.5), Vector3(.989,.1,.989), pierre)
+	# Dallage à joints décalés. Seules les faces supérieures sont visibles.
+	for j in 16:
+		var x := -5.0
+		for i in 11:
+			var fin := minf(5, i - 4.0 - 0.5 * (j%2))
+			if fin > x:
+				var p := Vector3(x+.006,0,j*.625-4.994)
+				var u := Vector3.RIGHT * (fin-x-.012)
+				var v := Vector3.BACK * .613
+				var pierre := Color("d2a571").darkened((i*3+j*5)%7 * .019)
+				_decor.face(p,p+u,p+u+v,p+v,pierre)
+			x = fin
 	for i in 4:
 		var base := Basis(Vector3.UP, PI/2 * i)
 		var paroi := Vector3(10.5,3.8,.25)
@@ -130,14 +147,15 @@ func _bati(id: String, couleur: Color) -> void:
 			_decor.bloc(Vector3(0,2.47,-4.92), Vector3(2.32,.24,.31), BOIS)
 			_decor.bloc(Vector3(0,1.2,-6.9), Vector3(6,3,.1), LIN)
 		else:
-			_decor.bloc(Vector3(0,1.9,-5.125), paroi, OCRE)
+			_decor.bloc(Vector3(0,1.9,-5.125), paroi, Color("b5946b"))
 			_decor.bloc(Vector3(0,.33,-4.985), Vector3(10,.66,.05), couleur)
 			_decor.bloc(Vector3(0,.73,-4.965), Vector3(10,.06,.05), couleur)
+		_parement(i == 2, couleur)
 		for x: float in [-4.85, 4.85]:
 			_decor.bloc(Vector3(x,1.85,-4.85), Vector3(.26,3.7,.26), BOIS)
 		_decor.bloc(Vector3(0,3.36,-4.88), Vector3(10,.2,.29), BOIS)
 	_decor.repere = Transform3D.IDENTITY
-	_fenetre()
+	_fenetre(couleur)
 	_porte(id, couleur)
 	for s: float in [-1.0,1.0]:
 		_decor.bloc(Vector3(2*s,1.54,4.78), Vector3(.48,.1,.48), BOIS)
@@ -145,8 +163,45 @@ func _bati(id: String, couleur: Color) -> void:
 		_lueur(Vector3(2*s,1.8,4.76), Vector3(.065,.15,.065), Color("ffbe6c"), 6.4, 1.6)
 
 
-func _fenetre() -> void:
+func _parement(porte: bool, couleur: Color) -> void:
+	# La face des moellons est légèrement en retrait sous les poutres.
+	for rang in 8:
+		var x := -5.0
+		for i in 14:
+			var fin := minf(5.0,x+.70+.09*((i+rang*3)%6))
+			var y := .78 + rang*.31
+			if not porte or y>2.58 or fin<-.98 or x>.98:
+				var p := Vector3(x+.009,y,-4.986)
+				var u := Vector3.RIGHT*(fin-x-.018)
+				var v := Vector3.UP*.296
+				var pierre := Color("f7dfb3").darkened((i*3+rang*5)%7*.017)
+				_decor.face(p,p+v,p+v+u,p+u,pierre)
+				_decor.face(p+v,p+v+Vector3.FORWARD*.013,p+v+u+Vector3.FORWARD*.013,p+v+u,pierre.darkened(.12))
+			x = fin
+			if x >= 5:
+				break
+	for s: float in [-1,1]:
+		for i in 8:
+			var p := Vector3((1.24+.46*i)*s,.42,-4.952)
+			_decor.face(p+Vector3.LEFT*.15,p+Vector3.UP*.11,p+Vector3.RIGHT*.15,p+Vector3.DOWN*.11,OCRE)
+			p.z += .004
+			_decor.face(p+Vector3.LEFT*.09,p+Vector3.UP*.058,p+Vector3.RIGHT*.09,p+Vector3.DOWN*.058,couleur)
+		_decor.bloc(Vector3(2.9*s,.16,-4.95),Vector3(3.81,.035,.035),OCRE)
+
+
+func _fenetre(couleur: Color) -> void:
 	_lueur(Vector3(0,1.94,-4.97), Vector3(2.32,1.46,.04), Color("bce0ff"), 9, 1, true)
+	# Deux panneaux de lin plissés et retenus par un lien doré.
+	_decor.toile = true
+	_decor.bloc(Vector3(0,2.88,-4.7),Vector3(3.84,.06,.06),BOIS)
+	for x in [-1,1]:
+		for i in 8:
+			var q := Vector3(x*(1.16+i*.081),1.95,-4.71+0.045*(i%2))
+			_decor.bloc(q,Vector3(.09,1.79+.045*(i%3),.074),couleur.lightened(.16*(i%2)))
+			for y: float in [-.77,-.7,.76]:
+				_decor.bloc(q+Vector3(0,y,.041),Vector3(.089,.035,.01),LIN)
+		_decor.bloc(Vector3(1.43*x,1.83,-4.625),Vector3(.67,.065,.09),OCRE)
+	_decor.toile = false
 	for x in [-1,1]:
 		_decor.bloc(Vector3(1.21*x,1.94,-4.89), Vector3(.1,1.55,.18), BOIS)
 		_decor.bloc(Vector3(0,1.94+.79*x,-4.89), Vector3(2.78,.13,.3), BOIS)
@@ -170,7 +225,7 @@ func _porte(id: String, couleur: Color) -> void:
 			porte.bloc(Vector3(.11+i*.35,y,-.12), Vector3(.043,.043,.04), OCRE)
 	porte.bloc(Vector3(1.42,1.12,-.1), Vector3(.18,.28,.13), FER)
 	porte.bloc(Vector3(1.42,1.12,-.18), Vector3(.12,.12,.08), OCRE)
-	porte.poser(pivot)
+	porte.poser(pivot, _matieres.matiere)
 
 
 func _tapis(couleur: Color) -> void:
@@ -185,6 +240,11 @@ func _tapis(couleur: Color) -> void:
 			_decor.bloc(Vector3(1.57-.126*i,.012,s*3.415), Vector3(.05,.01,.17), LIN)
 		for i in 11:
 			_decor.bloc(Vector3(1.125*s,.025,i*.53-2.65), Vector3(.167,.005,.167), LIN, PI/4)
+	for i in 24:
+		for s: float in [-1,1]:
+			var p := Vector3(s*.911,.025,i*.237-2.73)
+			_decor.bloc(p,Vector3(.093,.005,.093),OCRE,PI/4)
+			_decor.bloc(p+Vector3(s*.22,.004,0),Vector3(.055,.007,.055),couleur.darkened(.5),PI/4)
 	for z in [-2,0,2]:
 		_decor.bloc(Vector3(0,.025,z), Vector3(1.22,.005,1.22), LIN, PI/4)
 		_decor.bloc(Vector3(0,.029,z), Vector3(1.04,.005,1.04), couleur.darkened(.24), PI/4)

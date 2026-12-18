@@ -17,6 +17,7 @@ Un lot est réussi s'il rapproche le jeu de cette cible. Les quatre piliers à f
 
 ## État actuel
 ### Bethléem
+David réutilise appuis.glb via personnages/statue.gd et habit.gd. Les PNJ conservent leur armature distincte. Vérifier la marche et la rotation tactile avec PORTRAIT=1 node tests/parcours-web.cjs après export.
 Le bouton Guide utilise interface/guide.gd. Pour toute nouvelle quête, prévoir un conseil, un repère et la mise à jour de la fin jouable. Vérifier avec GUIDE=1 node tests/parcours-web.cjs sur dist.
 Après le lion, le suivi onction mène à Isaï puis Samuel. Conserver les identifiants de talents et la migration dans quetes/suivi.gd. Tester le nouveau trajet avec ONCTION=1 node tests/parcours-web.cjs dans le même environnement que le parcours web standard. Les gestes, sons, talents et le prophète se trouvent dans personnages, son, progression et samuel sous godot/bethleem.
 

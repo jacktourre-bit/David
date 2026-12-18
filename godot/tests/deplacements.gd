@@ -8,8 +8,9 @@ static func _toucher(jeu: Node3D, doigt: int, point: Vector2, actif: bool) -> vo
 	geste.pressed = actif
 	jeu._input(geste)
 
-static func _glisser(jeu: Node3D, doigt: int, point: Vector2) -> void:
+static func _glisser(jeu: Node3D, doigt: int, point: Vector2, variation := Vector2.ZERO) -> void:
 	var geste := InputEventScreenDrag.new()
+	geste.relative = variation
 	geste.index = doigt
 	geste.position = point
 	jeu._input(geste)
@@ -34,7 +35,20 @@ static func verifier(jeu: Node3D) -> int:
 	var erreurs := 0
 	var david: CharacterBody3D = jeu.joueur
 	var camera: Camera3D = david.camera
-	var animations := david.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	var armature := david.find_child("Skeleton3D", true, false) as Skeleton3D
+	var cuisse := armature.find_bone("Thigh.R")
+	var repos := armature.get_bone_rest(cuisse).basis.get_rotation_quaternion()
+	var orientation: float = david.apparence.rotation.y
+	jeu.agir("portrait")
+	var tour: float = david.apparence.rotation.y
+	_toucher(jeu, 37, Vector2(640,350), true)
+	_glisser(jeu, 37, Vector2(750,350), Vector2(110,0))
+	_toucher(jeu, 37, Vector2(750,350), false)
+	erreurs += _controler(absf(david.apparence.rotation.y-tour)>0.3, "Tourner la statue au doigt")
+	jeu.agir("cadre")
+	erreurs += _controler(not jeu.portrait.proche, "Portrait en pied")
+	jeu.agir("fermer")
+	erreurs += _controler(is_equal_approx(david.apparence.rotation.y,orientation), "Orientation restaurée")
 	var depart := Vector3(0, 0, 10.25)
 	david.placer(depart, 0.0, false)
 	await _attendre(jeu, 2)
@@ -46,8 +60,7 @@ static func verifier(jeu: Node3D) -> int:
 	_glisser(jeu, 17, Vector2(154, 480))
 	await _attendre(jeu, 8)
 	var avant := david.position
-	erreurs += _controler(animations != null and animations.current_animation in ["Marche", "Course"]
-			and animations.current_animation_position > 0.0, "Les pas de David sont animés")
+	erreurs += _controler(armature.get_bone_count() == 67 and armature.get_bone_pose_rotation(cuisse).angle_to(repos) > 0.02, "Les pas de la statue sont animés")
 	erreurs += _controler(avant.z < depart.z - 0.45 and absf(avant.x) < 0.05, "Marche au doigt vers le nord")
 	_toucher(jeu, 42, Vector2(775, 355), true)
 	_glisser(jeu, 42, Vector2(1089, 355))
@@ -61,7 +74,8 @@ static func verifier(jeu: Node3D) -> int:
 	await _attendre(jeu, 3)
 	erreurs += _controler(david.position.distance_to(arret) < 0.02, "Arrêt en relâchant le manche")
 
-	erreurs += _controler(animations != null and animations.current_animation == "Repos", "Retour au repos")
+	await _attendre(jeu, 10)
+	erreurs += _controler(armature.get_bone_pose_rotation(cuisse).angle_to(repos) < 0.01, "Retour au repos")
 
 	# Le geste interrompu par la pause ne doit pas reprendre tout seul.
 	_toucher(jeu, 19, Vector2(230, 550), true)

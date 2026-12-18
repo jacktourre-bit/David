@@ -19,6 +19,11 @@ func _draw() -> void:
 			panneau(Rect2(290,596,700,82))
 			texte("Samuel donne l’onction à David   ·   1 Samuel 16",290,647,25,OR,700)
 		"pause": _pause()
+		"portrait":
+			bouton("fermer", Rect2(1055,30,192,78), "Fermer")
+			bouton("cadre", Rect2(32,30,229,78), "En pied" if jeu.portrait.proche else "Visage", true)
+			panneau(Rect2(381,630,518,62))
+			texte("Glisse pour tourner David",381,670,24,IVOIRE,518)
 		"dialogue": _dialogue()
 		_: _aventure()
 	if jeu.attente > 0.0:
@@ -168,7 +173,8 @@ func _pause() -> void:
 	bouton("attendre/8", Rect2(224, 416, 265, 80), "Matin   08 h")
 	bouton("attendre/18", Rect2(507, 416, 265, 80), "Soir   18 h")
 	bouton("attendre/22", Rect2(790, 416, 267, 80), "Nuit   22 h")
-	bouton("accueil", Rect2(224, 547, 833, 81), "Sauvegarder et quitter")
+	bouton("portrait", Rect2(224,547,265,81), "Voir David", true)
+	bouton("accueil", Rect2(507, 547, 550, 81), "Sauvegarder et quitter")
 
 func _visee() -> void:
 	var p: Vector2 = jeu.visee.curseur

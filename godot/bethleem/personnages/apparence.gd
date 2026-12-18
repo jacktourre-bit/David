@@ -27,20 +27,20 @@ func configurer(id: String) -> void:
 	var corps := MODELE.instantiate() as Node3D
 	add_child(corps)
 	corps.rotation.y = PI
-	corps.scale = Vector3.ONE * (_taille / 3.11)
+	corps.scale = Vector3(0.73, 1, 0.83) * (_taille / 2.74)
 	corps.position.y = 0.06 * corps.scale.y
-	# Les UV du modèle pointent vers le centre d’une des douze
+	# Les UV du modèle pointent vers le centre d’une des quinze
 	# couleurs du costume. Un seul matériau par personnage.
 	var teintes := [tenue[2], "281d22", tenue[3], tenue[4], "623f30", tenue[5], tenue[6],
 		tenue[7], "e4aa50", "502d22", "99542e", Color(tenue[6]).lightened(0.13).to_html()]
 	var palette := Image.create_empty(16, 1, false, Image.FORMAT_RGB8)
+	teintes.append_array(["a75443", "53302a", "f4e6cd"])
 	for i in teintes.size():
 		palette.set_pixel(i, 0, Color(teintes[i]))
-	var mat := StandardMaterial3D.new()
-	mat.albedo_texture = ImageTexture.create_from_image(palette)
-	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	mat.roughness = 0.91
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://bethleem/personnages/toile.gdshader")
+	mat.set_shader_parameter("teintes", ImageTexture.create_from_image(palette))
+	mat.set_shader_parameter("tissage", _toile())
 	squelette = corps.get_node("Villageois/Skeleton3D") as Skeleton3D
 	for piece in squelette.get_children():
 		if piece.name == &"Corps" or String(piece.name) in tenue[1]:
@@ -91,3 +91,19 @@ func _lever_bras(nom: String, suivant: String, direction: Vector3, poids := 1.0)
 
 func poing() -> Vector3:
 	return squelette.to_global(squelette.get_bone_global_pose(squelette.find_bone("Fist.R")).origin)
+
+# Un échantillon de lin partagé et filtré à distance pour éviter le moiré.
+static var _lin: ImageTexture
+
+static func _toile() -> ImageTexture:
+	if not _lin:
+		var image := Image.create_empty(128, 128, false, Image.FORMAT_R8)
+		var hasard := RandomNumberGenerator.new()
+		hasard.seed = 1924
+		for i in 128:
+			for j in 128:
+				var fil := 0.16 * sin(i * PI / 2) + 0.13 * cos(j * PI / 2)
+				image.set_pixel(i, j, Color(0.5 + fil + hasard.randf_range(-0.15, 0.15), 0, 0))
+		image.generate_mipmaps()
+		_lin = ImageTexture.create_from_image(image)
+	return _lin

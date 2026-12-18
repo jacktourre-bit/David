@@ -3,6 +3,7 @@ extends RefCounted
 # Les coordonnées sont relatives au seuil de la maison ou à la parcelle.
 var repere := Transform3D.IDENTITY
 var surface := SurfaceTool.new()
+var enduit: ShaderMaterial
 var matiere := StandardMaterial3D.new()
 
 func _init() -> void:
@@ -10,7 +11,7 @@ func _init() -> void:
 	matiere.vertex_color_is_srgb = true
 	matiere.roughness = 1.0
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	surface.set_material(matiere)
+	surface.set_material(enduit if enduit else matiere)
 
 func placer(p: Vector3, angle := 0.0) -> void:
 	repere = Transform3D(Basis(Vector3.UP, angle), p)
@@ -24,7 +25,7 @@ func livrer(parent: Node3D, nom: String, ombre := true) -> void:
 	parent.add_child(volume)
 	surface = SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	surface.set_material(matiere)
+	surface.set_material(enduit if enduit else matiere)
 
 func face(a: Vector3, b: Vector3, c: Vector3, d: Vector3, couleur: Color) -> void:
 	surface.set_normal(repere.basis * (c-a).cross(b-a).normalized())

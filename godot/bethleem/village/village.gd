@@ -18,14 +18,22 @@ var obstacles: Array[Rect2] = []
 var portes := {}
 var volumes := StaticBody3D.new()
 var decor := Relief.new()
-var calcaire := StandardMaterial3D.new()
+var calcaire := _matiere(true)
+var vantaux := _matiere(true, true)
 var fenetres := Relief.new()
 var mouvements := {}
 
+func _matiere(modele: bool, vantail := false) -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://bethleem/village/patine.gdshader")
+	mat.set_shader_parameter("matieres", preload("res://bethleem/village/matieres.png"))
+	mat.set_shader_parameter("modele", modele)
+	mat.set_shader_parameter("vantail", vantail)
+	return mat
+
 func _ready() -> void:
-	# Les trois modèles GLB utilisent une palette linéaire par sommet.
-	calcaire.vertex_color_use_as_albedo = true
-	calcaire.roughness = 1.0
+	decor.enduit = _matiere(false)
+	decor.surface.set_material(decor.enduit)
 	fenetres.matiere.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	volumes.name = "Collisions"
 	add_child(volumes)
@@ -78,7 +86,7 @@ func ouvrir(id: String, ouvert: bool) -> void:
 func _panneau(modele: PackedScene, x: float, z: float, largeur: float, hauteur: float) -> Node3D:
 	var mur := modele.instantiate() as Node3D
 	for panneau: MeshInstance3D in mur.find_children("*","MeshInstance3D",true,false):
-		panneau.material_override = calcaire
+		panneau.material_override = vantaux if panneau.name == &"wall_doorway_door" else calcaire
 	var taille := Vector3(largeur/4,hauteur/4,0.44)
 	mur.transform = decor.repere * Transform3D(Basis.from_scale(taille),Vector3(x,0,z))
 	add_child(mur)
@@ -103,6 +111,13 @@ func _maison(seuil: Vector3, angle: float, toile: Color, id := "") -> void:
 		decor.bloc(Vector3(sens*4,h*0.5,-p*0.5-0.2),Vector3(0.2,h,p-0.4),SABLE)
 		decor.bloc(Vector3(sens*4,0.3,-p*0.5-0.2),Vector3(0.23,0.6,p-0.4),Color("b17b50"))
 		decor.bloc(Vector3(sens*2.85,1.08,-0.04),Vector3(1.42,0.13,0.34),CHENE)
+		# Volets ajourés et chaînes de pierres angulaires.
+		for i in 5:
+			var x := sens * (2.85 + (i-2)*0.18)
+			decor.bloc(Vector3(x, h*0.52,0.04),Vector3(0.044, h*0.35,0.06),BOIS)
+		for j in 7:
+			var largeur := 0.38 + 0.18*(j%2)
+			decor.bloc(Vector3(sens*(4.12-largeur/2), (j+0.5)*h/7,0), Vector3(largeur,h/7-0.012,0.13), SABLE.darkened(0.04*(j%3)))
 	_panneau(MUR,0,0.22-p,l-0.4,h)
 	# Solives saillantes, terrasse d'argile, parapet et pièce haute.
 	decor.bloc(Vector3(0,h,-p*0.5),Vector3(l+0.2,0.28,p+0.2),Color("d19b63"))
@@ -113,7 +128,11 @@ func _maison(seuil: Vector3, angle: float, toile: Color, id := "") -> void:
 		var cote := 1.45 if seuil.x<0 else -1.45
 		decor.bloc(Vector3(cote,h+1.25,-3.84),Vector3(4.5,2.4,4.2),SABLE)
 		decor.bloc(Vector3(cote,h+2.55,-3.84),Vector3(4.7,0.23,4.4),Color("ce945b"))
+		for i in 6:
+			decor.bloc(Vector3(cote-1.95+i*0.78,h+2.32,-1.7),Vector3(0.15,0.15,0.39),BOIS)
 		for i in 3:
+			decor.bloc(Vector3(cote-1.2+i*1.2,h+0.99,-1.71),Vector3(0.67,0.09,0.23),CHENE)
+			decor.bloc(Vector3(cote-1.2+i*1.2,h+1.99,-1.71),Vector3(0.63,0.09,0.16),BOIS)
 			fenetres.bloc(Vector3(cote-1.2+i*1.2,h+1.5,-1.72),Vector3(0.45,0.92,0.1),Color.WHITE)
 	if id!="":
 		_auvent(toile)
@@ -123,6 +142,10 @@ func _maison(seuil: Vector3, angle: float, toile: Color, id := "") -> void:
 			_solide(decor.repere*coin,abs(decor.repere.basis*Vector3(1.65,0.54,0.92)))
 			decor.bloc(coin,Vector3(1.65,0.54,0.92),Color("bb824e"))
 			decor.bloc(coin+Vector3(0,0.28,0),Vector3(1.7,0.05,0.96),toile)
+			for j in 4:
+				decor.bloc(coin+Vector3(0,(j-1.5)*0.132,0.465),Vector3(1.63,0.121,0.04),CHENE.lightened(j%2*0.06))
+			for j in [-1,1]:
+				decor.bloc(coin+Vector3(j*0.66,0,0.489),Vector3(0.083,0.52,0.048),BOIS)
 			for i in 3:
 				var base := coin+Vector3(-0.49+i*0.49,0.3,0)
 				if id=="voisine":
@@ -143,11 +166,22 @@ func _auvent(toile: Color) -> void:
 		var couleur := LIN if i%4==1 else toile
 		decor.bloc(Vector3(x,2.77,0.87),Vector3(0.49,0.055,1.85),couleur,Basis(Vector3.RIGHT,0.21))
 		decor.bloc(Vector3(x,2.47,1.76),Vector3(0.49,0.22+0.04*(i%2),0.05),couleur)
+		var galon := toile if couleur == LIN else LIN
+		decor.bloc(Vector3(x,2.42,1.79),Vector3(0.49,0.025,0.015),galon)
+		decor.bloc(Vector3(x,2.46,1.79),Vector3(0.49,0.015,0.015),galon)
+		for j in 3:
+			decor.bloc(Vector3(x+0.12*(j-1),2.35-0.02*(i%2),1.76),Vector3(0.025,0.11,0.025),galon)
 	for x: float in [-3.48,3.48]:
 		decor.barre(Vector3(x,1.68,0),Vector3(x,2.58,1.73),0.105,BOIS)
 	decor.bloc(Vector3(0,2.49,1.55),Vector3(7.6,0.12,0.11),CHENE)
 
 func _jarre(p: Vector3, taille: float, teinte: Color) -> void:
+	for sens in [-1,1]:
+		var a := p + Vector3(sens*0.09,0.53,0)*taille
+		var b := p + Vector3(sens*0.29,0.52,0)*taille
+		var c := p + Vector3(sens*0.21,0.34,0)*taille
+		decor.barre(a,b,0.042*taille,teinte)
+		decor.barre(b,c,0.042*taille,teinte)
 	decor.tour(p,[Vector2(0.12,0),Vector2(0.25,0.32),Vector2(0.22,0.41),Vector2(0.1,0.49),
 		Vector2(0.1,0.57),Vector2(0.12,0.59),Vector2(0.12,0.63),Vector2(0.01,0.62)],
 		[teinte,LIN,teinte,teinte,teinte,LIN,BOIS],10,Vector3.ONE*taille)
@@ -164,9 +198,23 @@ func _puits() -> void:
 	for s: float in [-1,1]:
 		decor.bloc(Vector3(s*1.06,1.57,0),Vector3(0.19,1.74,0.19),BOIS)
 		decor.bloc(Vector3(s*1.06,1.21,0),Vector3(0.24,0.14,0.24),CHENE)
+		for i in 3:
+			decor.bloc(Vector3(s*1.06,2.0+0.045*i,0), Vector3(0.22,0.032,0.22), SABLE)
+		decor.barre(Vector3(s*1.06,1.58,0),Vector3(s*0.57,2.14,0),0.097,BOIS)
 	decor.bloc(Vector3(0,2.14,0),Vector3(2.76,0.16,0.16),CHENE)
-	decor.bloc(Vector3(0,2.14,0),Vector3(0.35,0.26,0.26),OCRE)
-	decor.bloc(Vector3(0,1.3,0),Vector3(0.035,1.55,0.035),BOIS)
+	# Treuil enroulé et corde tressée qui plonge vers le seau.
+	for i in 10:
+		var x := 0.037*(i-4.5)
+		for j in 8:
+			var a := TAU*j/8.0
+			var b := TAU*(j+1)/8.0
+			decor.barre(Vector3(x,2.14+0.14*sin(a),0.14*cos(a)),Vector3(x,2.14+0.14*sin(b),0.14*cos(b)),0.034,LIN.darkened((i%3)*0.09))
+	decor.bloc(Vector3(1.35,1.96,0),Vector3(0.1,0.45,0.1),BOIS)
+	decor.bloc(Vector3(1.48,1.79,0),Vector3(0.33,0.075,0.075),CHENE)
+	decor.tour(Vector3(0,0.58,0),[Vector2(0.19,0),Vector2(0.2,0.035),Vector2(0.22,0.29),Vector2(0.23,0.32),Vector2(0,0.31)],[BOIS,CHENE,BOIS,Color("214359")],12)
+	for sens in [-1,1]:
+		decor.barre(Vector3(0,1.1,0),Vector3(0.22*sens,0.88,0),0.026,BOIS)
+	decor.bloc(Vector3(0,1.57,0),Vector3(0.035,0.96,0.035),BOIS)
 	_jarre(Vector3(0,0.91,1.06),0.85,BRIQUE)
 	decor.livrer(self,"Puits")
 
@@ -192,4 +240,15 @@ func _bergerie() -> void:
 		decor.bloc(Vector3(s*2.15,2.6,0),Vector3(0.2,0.2,8.48),CHENE)
 	for j in 20:
 		decor.bloc(Vector3(0,2.8,-4.18+j*0.44),Vector3(5.3,0.21,0.44),OCRE.lerp(SABLE,(j%4)*0.16))
+	# Roseaux liés sous les poutres du toit et contrefiches des poteaux.
+	for i in 45:
+		var x := -2.52 + i*0.115
+		for sens in [-1,1]:
+			var long := 0.38+0.12*cos(i*27)
+			decor.bloc(Vector3(x,2.71,4.31*sens),Vector3(0.109,0.069,long),SABLE.darkened((i%5)*0.043),Basis(Vector3.RIGHT,sens*0.22))
+	for s in [-1,1]:
+		for z in [-3.75,3.75]:
+			decor.barre(Vector3(s*2.15,1.87,z),Vector3(s*1.42,2.7,z),0.122,CHENE)
+			for i in 3:
+				decor.bloc(Vector3(s*2.15,2.24+i*0.041,z),Vector3(0.236,0.035,0.236),LIN)
 	decor.livrer(self,"Bergerie")

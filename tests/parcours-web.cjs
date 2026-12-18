@@ -81,6 +81,41 @@ async function parcours(navigateur) {
     console.log("Ouverture",etat)
   }
 
+  if (process.env.ONCTION) {
+    // Partie du lot précédent, après la victoire sur le lion, devant Isaï.
+    await page.addInitScript(() => {
+      if (!localStorage.getItem("david.bethleem.1")) {
+        localStorage.setItem("david.bethleem.1", JSON.stringify({
+          version:1,x:0,z:8,zone:"",heure:8,angle:0,suivi:0,
+          quetes:{etapes:{troupeau:3,pain:0,eau:0},foi:2}
+        }))
+      }
+    })
+    await ouvrir()
+    verifier.equal(etat.quetes.onction,1)
+    await toucher(1010,58)
+    await toucher(540,89)
+    await toucher(990,518)
+    await toucher(1032,87)
+    await parler("isai")
+    await aller("z",10.6)
+    await porte("isai")
+    await toucher(640,640)
+    await aller("z",0)
+    await agir("parler/samuel")
+    await attendre(() => etat.choix > 0)
+    await toucher(640,550)
+    await attendre(() => etat.quetes.onction === 3 && etat.page === "dialogue")
+    await toucher(640,620)
+    await ouvrir()
+    verifier.equal(etat.quetes.onction,3)
+    const sauvegarde = await page.evaluate(() => JSON.parse(localStorage.getItem("david.bethleem.1")))
+    verifier(sauvegarde.quetes.talents.includes("guide"))
+    verifier.equal(sauvegarde.quetes.conversations.samuel.onction,0)
+    verifier.deepEqual(erreurs,[])
+    console.log("Migration, talent, onction et reprise validés")
+    return
+  }
   await ouvrir()
   await porte("isai")
   await aller("z",7)

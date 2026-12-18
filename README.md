@@ -1,5 +1,13 @@
 # David – L’Élu
 
+### Après le lion
+
+Retourne auprès d’Isaï, puis rejoins Samuel dans la maison familiale. Les réponses changent la foi et les souvenirs des proches. L’onction de David suit 1 Samuel 16. Une partie antérieure où le lion a déjà fui débloque cette suite automatiquement.
+
+Chaque quête terminée rapporte un point. Ouvre **Journal → Talents** pour choisir entre un déplacement extérieur accéléré de 15 %, un ralenti renforcé pendant la visée et une indication de direction et de distance vers l’objectif. Le menu permet de couper les sons du village. Le choix du son et les talents sont enregistrés avec la partie.
+
+[Journal](docs/bethleem/suite.jpg) · [Talents](docs/bethleem/talents.jpg) · [Samuel](docs/bethleem/samuel.jpg) · [Onction](docs/bethleem/onction.jpg)
+
 ## Bethléem (monde ouvert)
 
 Dans [le village](godot/bethleem/bethleem.tscn), David commence chez Isaï. Choisis **Sortir**, puis va vers le puits. Parle à Noémi à l’est et à Ner à l’ouest. Leurs maisons se visitent par la porte. Au nord de la place, Éliab garde les bêtes près de la bergerie. Compte les brebis puis frappe le lion avec deux pierres pendant le même assaut. En cas d’échec, le lion revient.

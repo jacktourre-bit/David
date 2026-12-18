@@ -13,6 +13,7 @@ const PLONGEE_INTERIEUR := deg_to_rad(24.0)
 @onready var _manche: Manche = $Commandes/Manche
 var apparence := preload("res://bethleem/personnages/apparence.gd").new()
 var angle := 0.0
+var pas_rapide := false
 var bloque := false:
 	set(valeur):
 		if valeur and not bloque:
@@ -130,7 +131,7 @@ func _physics_process(delta: float) -> void:
 	angle += (int(KEY_J in _touches) - int(KEY_L in _touches)) * 2.5 * delta
 	var commande := _direction()
 	var marche := Vector3(commande.x, 0, commande.y).rotated(Vector3.UP, angle)
-	marche *= VITESSE_INTERIEUR if _dedans else VITESSE
+	marche *= VITESSE_INTERIEUR if _dedans else VITESSE * (1.15 if pas_rapide else 1.0)
 	velocity = marche + Vector3.UP * minf(0.0, velocity.y - 20.0 * delta)
 	move_and_slide()
 	_temps_tir = maxf(0.0, _temps_tir - delta)

@@ -1,8 +1,8 @@
 extends RefCounted
 
 const Dialogues := preload("res://bethleem/quetes/dialogues.gd")
-const DEBUT := {"troupeau": 1, "pain": 0, "eau": 0}
-const PERSONNES := ["isai", "eliab", "abinadab", "voisine", "potier", "enfant"]
+const DEBUT := {"troupeau": 1, "pain": 0, "eau": 0, "onction": 0}
+const PERSONNES := ["isai", "eliab", "abinadab", "voisine", "potier", "enfant", "samuel"]
 
 var etapes := DEBUT.duplicate()
 var conversations := {}
@@ -17,7 +17,8 @@ func salut(id: String, heure: float) -> String:
 
 func dialogue(id: String, heure: float, activite: String) -> Dictionary:
 	_interlocuteur = id
-	_echange = Dialogues.ouvrir(id, heure, activite, etapes, conversations.get(id, {}), foi)
+	var voeu: int = conversations.get("samuel", {}).get("onction", -1)
+	_echange = Dialogues.ouvrir(id, heure, activite, etapes, conversations.get(id, {}), foi, voeu)
 	if _echange.is_empty():
 		return {}
 	return {"texte": _echange.texte, "choix": _echange.choix}
@@ -28,6 +29,17 @@ func repondre(id: String, index: int) -> String:
 		return ""
 	var replique: String = _echange.suites[index]
 	var carnet: Dictionary = conversations.get(id, {})
+	# Le père envoie David et Samuel lui donne l’onction dans les deux cas.
+	# La manière de répondre change la foi et les souvenirs de la famille.
+	match _echange.action:
+		"convocation":
+			etapes.onction = 2
+			if _echange.cle == "retour" and index == 0:
+				foi += 1
+		"onction":
+			etapes.onction = 3
+			if index == 0:
+				foi += 1
 	if index == 0:
 		match _echange.action:
 			"prendre_pain": etapes.pain = 1
@@ -38,7 +50,6 @@ func repondre(id: String, index: int) -> String:
 			"donner_eau":
 				etapes.eau = 3
 				foi += 1
-			"gratitude": foi += 1
 	carnet[_echange.cle] = index
 	conversations[id] = carnet
 	_echange = {}
@@ -59,6 +70,7 @@ func evenement(cle: String) -> String:
 		"lion":
 			if etapes.troupeau == 2:
 				etapes.troupeau = 3
+				etapes.onction = 1
 				foi += 2
 				return "Le lion s’enfuit. Le troupeau est sauf !  ·  Foi +2"
 	return ""
@@ -78,7 +90,17 @@ func journal() -> Array:
 		1: eau.merge({"texte": "Remplis la cruche de Ner au puits de la place.", "cible": "puits"}, true)
 		2: eau.texte = "Rapporte la cruche pleine à Ner."
 		3: eau.merge({"texte": "Ner a pu pétrir son argile.  ·  Foi +1", "cible": ""}, true)
-	return [mission, pain, eau]
+	var liste := [mission, pain, eau]
+	if etapes.onction > 0:
+		var appel := {"titre": "L’onction", "texte": "Retourne auprès de ton père, Isaï.", "cible": "isai"}
+		if etapes.onction == 2:
+			appel.texte = "Rejoins Samuel dans la maison d’Isaï."
+			appel.cible = "samuel"
+		elif etapes.onction == 3:
+			appel.texte = "Samuel t’a oint devant tes frères."
+			appel.cible = ""
+		liste.append(appel)
+	return liste
 
 
 func donnees() -> Dictionary:
@@ -90,8 +112,7 @@ static func _entier(valeur: Variant, plafond: int) -> bool:
 
 
 func restaurer(d: Dictionary) -> void:
-	# La sauvegarde antérieure ne contenait que la campagne. Chaque champ
-	# manquant ou illisible reprend sa valeur initiale, y compris après JSON.
+	# Les champs manquants ou illisibles reprennent leur valeur initiale.
 	_echange = {}
 	etapes = DEBUT.duplicate()
 	conversations = {}
@@ -101,6 +122,8 @@ func restaurer(d: Dictionary) -> void:
 			if _entier(valeur, 3) and valeur >= DEBUT[cle]:
 				if cle != "pain" or valeur != 2:
 					etapes[cle] = int(valeur)
+	# Les premières parties de Bethléem s’arrêtaient après le lion.
+	etapes.onction = maxi(1, etapes.onction) if etapes.troupeau == 3 else 0
 	if d.get("conversations") is Dictionary:
 		for id in PERSONNES:
 			var carnet: Variant = d.conversations.get(id)
@@ -110,4 +133,4 @@ func restaurer(d: Dictionary) -> void:
 						if not conversations.has(id):
 							conversations[id] = {}
 						conversations[id][cle] = int(carnet[cle])
-	foi = int(d.foi) if _entier(d.get("foi"), 5) else 0
+	foi = int(d.foi) if _entier(d.get("foi"), 6) else 0

@@ -12,30 +12,40 @@ var initial := Vector2.ZERO
 var plan: Plane
 var camera: Camera3D
 var ancien_cadre: Transform3D
-var corde := MeshInstance3D.new()
-var poche := MeshInstance3D.new()
 var angle := 0.0
 var berger: Node3D
 
 func _ready() -> void:
 	visible = false
-	var fil := CylinderMesh.new()
-	fil.top_radius = 0.014
-	fil.bottom_radius = 0.014
-	fil.height = 0.72
-	corde.mesh = fil
-	corde.position.x = 0.36
-	corde.rotation.z = PI / 2
-	var cuir := StandardMaterial3D.new()
-	cuir.albedo_color = Color("59351e")
-	corde.material_override = cuir
-	add_child(corde)
-	var galet := SphereMesh.new()
-	galet.radius = 0.075
-	galet.height = 0.15
-	poche.mesh = galet
-	poche.position.x = 0.72
-	add_child(poche)
+	# Deux brins de lin retiennent le berceau de cuir autour du galet.
+	for cote in [-1,1]:
+		var brin := MeshInstance3D.new()
+		var fil := CylinderMesh.new()
+		fil.top_radius = 0.006
+		fil.bottom_radius = 0.007
+		fil.radial_segments = 6
+		fil.rings = 0
+		fil.height = 0.66
+		brin.mesh = fil
+		brin.position = Vector3(0,0.323,cote*0.022)
+		brin.rotation.x = cote*0.061
+		_teinter(brin, Color("714027"))
+	for cuir in [true,false]:
+		var piece := MeshInstance3D.new()
+		var forme := SphereMesh.new()
+		forme.radial_segments = 12
+		forme.rings = 6
+		forme.radius = 0.055 if cuir else 0.038
+		forme.height = 0.052 if cuir else 0.081
+		piece.mesh = forme
+		piece.position.y = 0.673 if cuir else 0.646
+		_teinter(piece, Color("562a18") if cuir else Color("ccc0a3"))
+
+func _teinter(piece: MeshInstance3D, couleur: Color) -> void:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = couleur
+	piece.material_override = mat
+	add_child(piece)
 
 func armer(joueur: CharacterBody3D, cible: Vector3, e: InputEvent) -> void:
 	if e is InputEventKey:
@@ -74,7 +84,8 @@ func armer(joueur: CharacterBody3D, cible: Vector3, e: InputEvent) -> void:
 func actualiser(delta: float) -> void:
 	global_position = berger.poing()
 	angle = fposmod(angle + delta * 16.0, TAU)
-	rotation.y = angle
+	# La fronde tourne du côté du bras, sans traverser la tête.
+	global_basis = berger.global_basis*Basis(Vector3.UP,-0.23)*Basis(Vector3.RIGHT,angle)
 	if doigt == CLAVIER:
 		var x := int(Input.is_key_pressed(KEY_RIGHT) or Input.is_key_pressed(KEY_D)) - int(Input.is_key_pressed(KEY_LEFT) or Input.is_key_pressed(KEY_Q))
 		var y := int(Input.is_key_pressed(KEY_DOWN) or Input.is_key_pressed(KEY_S)) - int(Input.is_key_pressed(KEY_UP) or Input.is_key_pressed(KEY_Z))

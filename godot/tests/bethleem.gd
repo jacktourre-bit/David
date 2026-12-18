@@ -55,11 +55,15 @@ func _ready() -> void:
 	jeu.agir("troupeau")
 	await get_tree().create_timer(0.2).timeout
 	var orientation: Transform3D = jeu.joueur.camera.transform
+	var corps_david = jeu.joueur.apparence
+	var doigt_index: int = corps_david.os["Index2.R"]
+	var repos_index: Quaternion = corps_david.squelette.get_bone_pose_rotation(doigt_index)
 	var clavier := InputEventKey.new()
 	clavier.pressed = true
 	clavier.keycode = KEY_E
 	jeu._input(clavier)
 	verifier(jeu.visee.active and jeu.joueur.bloque, "Armement au clavier")
+	verifier(corps_david.squelette.get_bone_pose_rotation(doigt_index).angle_to(repos_index) > 0.5, "L’index se replie sur les brins de la fronde")
 	clavier.keycode = KEY_ESCAPE
 	jeu._input(clavier)
 	verifier(not jeu.visee.active and not jeu.joueur.bloque and jeu.joueur.camera.transform.is_equal_approx(orientation), "Annulation et retour de la caméra")

@@ -22,10 +22,12 @@ func configurer(_id: String) -> void:
 	for i in squelette.get_bone_count():
 		os[squelette.get_bone_name(i)] = i
 	var marbre := StandardMaterial3D.new()
-	marbre.albedo_color = Color("b4afa4")
+	marbre.albedo_color = Color("b7ad9c")
+	marbre.vertex_color_use_as_albedo = true
 	marbre.roughness = 0.72
 	var david := squelette.get_node("David") as MeshInstance3D
 	preload("res://bethleem/personnages/bras.gd").adapter(david)
+	preload("res://bethleem/personnages/prise.gd").ajuster(david,squelette)
 	david.material_override = marbre
 	animer(0,0)
 
@@ -50,13 +52,25 @@ func animer(vitesse: float, delta: float) -> void:
 	_tourner("Head",Vector3.UP,0.016*sin(temps*1.6))
 	var leve := 1.0 if en_visee else smoothstep(0,0.42,lancer)
 	_tourner("Arm.L",Vector3.RIGHT,0.36*pas-0.055+0.016*sin(temps*2.8))
-	_tourner("Arm.R",Vector3(1,0,-0.42*leve).normalized(),lerpf(-pas*0.38-0.05,1.98,leve))
-	_tourner("Forearm.R",Vector3.RIGHT,lerpf(-0.12,1.14,leve))
+	_tourner("Arm.R",Vector3(1,0,-0.68*leve).normalized(),lerpf(-pas*0.38-0.05,2.29,leve))
+	_tourner("Forearm.R",Vector3.RIGHT,lerpf(-0.12,0.82,leve))
+	# Les trois phalanges se replient progressivement, le pouce en opposition.
+	for cote in [".L",".R"]:
+		var sens := 1.0 if cote == ".L" else -1.0
+		var ferme := 0.10+0.035*sin(temps*2.8+sens)+0.055*marche
+		if sens < 0:
+			ferme = lerpf(ferme,1.0,leve)
+		for doigt in ["Little","Ring","Middle","Index"]:
+			var courbure := ferme*(1.0 if doigt != "Index" else 0.86)
+			for k in 3:
+				_tourner(doigt+str(k+1)+cote,Vector3.BACK,-sens*courbure*[0.79,1.10,0.46][k])
+		_tourner("Thumb1"+cote,Vector3.RIGHT,0.64*ferme)
+		_tourner("Thumb2"+cote,Vector3.RIGHT,0.3*ferme)
 	habit.rotation.y = pas*0.055
 	corps.position.y = -0.068*pas*pas + 0.003*sin(temps*2.8)
 
 func poing() -> Vector3:
-	return squelette.to_global(squelette.get_bone_global_pose(os["Hand.R"]).origin)
+	return squelette.to_global(squelette.get_bone_global_pose(os["Index1.R"])*Vector3(0.014,0.012,0))
 
 func tirer() -> void:
 	lancer = 0.42

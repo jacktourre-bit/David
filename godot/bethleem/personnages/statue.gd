@@ -25,6 +25,7 @@ func configurer(_id: String) -> void:
 	marbre.albedo_color = Color("b4afa4")
 	marbre.roughness = 0.72
 	var david := squelette.get_node("David") as MeshInstance3D
+	preload("res://bethleem/personnages/bras.gd").adapter(david)
 	david.material_override = marbre
 	animer(0,0)
 
@@ -42,13 +43,14 @@ func animer(vitesse: float, delta: float) -> void:
 	for cote in [".L",".R"]:
 		var sens := 1.0 if cote == ".L" else -1.0
 		var pli := maxf(0,cos(phase)*sens)*marche
-		_tourner("Thigh"+cote,Vector3.RIGHT,-pas*sens*0.53-0.29*pli)
+		_tourner("Thigh"+cote,Vector3.RIGHT,-pas*sens*0.47-0.235*pli)
 		_tourner("Shin"+cote,Vector3.RIGHT,0.82*pli)
 		_tourner("Foot"+cote,Vector3.RIGHT,pas*sens*0.32-0.25*pli)
 	_tourner("Chest",Vector3.UP,0.065*pas+0.009*sin(temps*2.8))
 	_tourner("Head",Vector3.UP,-0.27+0.05*sin(temps*1.6))
 	var leve := 1.0 if en_visee else smoothstep(0,0.42,lancer)
-	_tourner("Arm.R",Vector3(1,0,-0.42).normalized(),lerpf(-pas*0.38,1.98,leve))
+	_tourner("Arm.L",Vector3.RIGHT,0.36*pas-0.055+0.016*sin(temps*2.8))
+	_tourner("Arm.R",Vector3(1,0,-0.42*leve).normalized(),lerpf(-pas*0.38-0.05,1.98,leve))
 	_tourner("Forearm.R",Vector3.RIGHT,lerpf(-0.12,1.14,leve))
 	habit.rotation.y = pas*0.055
 	corps.position.y = -0.068*pas*pas + 0.003*sin(temps*2.8)

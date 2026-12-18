@@ -2,6 +2,8 @@
 
 ## Voir la statue dans Bethléem
 
+Dans le village, David porte une tunique à manches courtes. Les bras retombent le long du corps et se balancent à la marche. Le bras droit se lève pour viser. La statue de l’atelier conserve sa pose originale.
+
 Choisis **Menu → Voir David**. Glisse pour le tourner et touche **En pied** ou **Visage** pour changer de cadrage. Fermer rétablit la caméra du jeu.
 
 [Portrait](docs/bethleem/portrait.jpg) · [En pied](docs/bethleem/statue.jpg) · [La place](docs/bethleem/matin.jpg)

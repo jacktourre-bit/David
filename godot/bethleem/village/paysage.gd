@@ -4,10 +4,8 @@ const Relief := preload("res://bethleem/village/relief.gd")
 const SABLE := Color("e7bf8f")
 const HERBE := Color("939f54")
 const PIERRE := Color("bd9567")
-const FEUILLAGE := [Color("526e44"), Color("384f35"), Color("6b7b49")]
 const BOIS := Color("75523d")
 const ROC := [Vector2(1,0), Vector2(0.82,0.65), Vector2(0.34,0.98), Vector2(0,1.05)]
-const COUPE := [Vector2(0.44,-0.65),Vector2(0.96,-0.32),Vector2(1,0.2),Vector2(0.67,0.71),Vector2(0.03,0.95)]
 
 var feuilles := Relief.new()
 var m := Relief.new()
@@ -49,9 +47,9 @@ func construire(village: Node3D) -> void:
 		var tronc := direction * 37.0 / maxf(absf(direction.x),absf(direction.z))
 		m.placer(tronc,0)
 		m.bloc(Vector3.UP*1.6,Vector3(0.36,3.2,0.36),BOIS)
-		m.tour(Vector3.UP*3.9,COUPE,[Color("365743"),Color("4e673c")],7,Vector3(1,hasard.randf_range(3.2,5.4),1))
+		_cypres()
 	m.livrer(village,"Oliviers")
-	feuilles.livrer(village,"Rameaux",false)
+	feuilles.livrer(village,"Rameaux")
 
 func _olivier() -> void:
 	var taille := hasard.randf_range(0.9,1.35)
@@ -67,19 +65,37 @@ func _olivier() -> void:
 		if i==4:
 			branche = fourche+Vector3.UP*2.3*taille
 		m.barre(fourche,branche,0.17,BOIS)
-		var couleur: Color = FEUILLAGE[(i+hasard.randi_range(0,1))%3]
-		m.tour(branche,COUPE,[couleur.darkened(0.23),couleur,couleur.lightened(0.09),couleur.lightened(0.19)],
-			6,Vector3(1.13,0.85,0.98)*taille)
+		# Chaque bouquet naît sur la branche, avant son extrémité.
+		var pied := branche.lerp(fourche,0.19)
 		for j in 9:
 			var axe := Vector3.RIGHT.rotated(Vector3.UP,j*TAU/9.0)
-			var centre := branche + taille * (axe + Vector3.UP*hasard.randf_range(-0.49,0.71))
-			var x := axe.cross(Vector3.UP)*taille*1.05
-			var y := (Vector3.UP + axe*hasard.randf_range(-0.6,0.95))*taille*1.05
-			var points := [centre-x+y,centre+x+y,centre+x-y,centre-x-y]
-			feuilles.surface.set_normal(m.repere.basis * (axe + Vector3.UP*0.65).normalized())
-			for k in [0,1,2,0,2,3]:
-				feuilles.surface.set_uv([Vector2.ZERO,Vector2.RIGHT,Vector2.ONE,Vector2.DOWN][k])
-				feuilles.surface.add_vertex(m.repere * points[k])
+			var pente := hasard.randf_range(0.55,0.95) if j%2 == 0 else hasard.randf_range(0.04,0.42)
+			var pousse := (axe + Vector3.UP*pente).normalized()
+			var ton := Color.WHITE.darkened(hasard.randf_range(0.0,0.18))
+			_rameau(pied,axe,pousse*taille*2.15,taille*1.04,ton)
+
+func _cypres() -> void:
+	var hauteur := hasard.randf_range(5.5,8.0)
+	# Les étages plus sombres se resserrent vers la flèche.
+	for i in 4:
+		var pied := Vector3.UP*(1.15 + i*hauteur*0.17)
+		var largeur := 1.07 - i*0.16
+		for j in 4:
+			var axe := Vector3.RIGHT.rotated(Vector3.UP,j*PI/4 + i*0.47)
+			_rameau(pied,axe,Vector3.UP*hauteur*0.53,largeur,Color("98b5ad"))
+
+func _rameau(pied: Vector3, axe: Vector3, pousse: Vector3, largeur: float, ton: Color) -> void:
+	# La tige sur rameau.webp se situe à mi-largeur et à 78 % de la hauteur.
+	const UV := [Vector2.ZERO,Vector2.RIGHT,Vector2.ONE,Vector2.DOWN]
+	var x := Vector3.UP.cross(axe)*largeur
+	var haut := pied + pousse*0.78
+	var bas := pied - pousse*0.22
+	var points := [haut-x,haut+x,bas+x,bas-x]
+	feuilles.surface.set_color(ton)
+	feuilles.surface.set_normal(m.repere.basis * (axe + Vector3.UP*0.65).normalized())
+	for k in [0,1,2,0,2,3]:
+		feuilles.surface.set_uv(UV[k])
+		feuilles.surface.add_vertex(m.repere * points[k])
 
 func _sol(village: Node3D) -> void:
 	# La carte des tons dessine les axes de passage. La texture répétée ajoute le

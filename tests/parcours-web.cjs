@@ -81,6 +81,30 @@ async function parcours(navigateur) {
     console.log("Ouverture",etat)
   }
 
+  if (process.env.GUIDE) {
+    await ouvrir()
+    await toucher(880,60)
+    await attendre(() => etat.page === "guide")
+    await toucher(630,188)
+    await toucher(320,600)
+    await attendre(() => etat.page === "")
+    await porte("isai")
+    await toucher(1180,60)
+    await toucher(932,450)
+    await attendre(() => etat.heure >= 22)
+    await toucher(880,60)
+    await attendre(() => etat.page === "guide")
+    await toucher(320,600)
+    await attendre(() => etat.heure === 8 && etat.page === "guide")
+    await toucher(320,600)
+    await attendre(() => etat.page === "")
+    const partie = await page.evaluate(() => JSON.parse(localStorage.getItem("david.bethleem.1")))
+    verifier.equal(partie.suivi,1)
+    verifier(partie.angle < 0)
+    verifier.deepEqual(erreurs,[])
+    console.log("Guide tactile, sortie, réveil et cap vers Noémi validés")
+    return
+  }
   if (process.env.ONCTION) {
     // Partie du lot précédent, après la victoire sur le lion, devant Isaï.
     await page.addInitScript(() => {

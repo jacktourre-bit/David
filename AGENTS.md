@@ -91,7 +91,7 @@ Livrer un lot à la fois, jouable et testé, plutôt qu'une grande réécriture.
 
 ### 0. Tranche verticale de Bethléem — périmètre intégré, à conserver dans les tests
 
-La première zone jouable est intégrée. La visée reste assistée et le saut d’heure replace les habitants directement à destination. C'est ce lot qui prouve que le jeu peut devenir un RPG ; les lots suivants l'étendent.
+La première zone jouable est intégrée. Le saut d’heure replace les habitants directement à destination. C'est ce lot qui prouve que le jeu peut devenir un RPG ; les lots suivants l'étendent.
 
 - **Le village** : une dizaine de maisons, la place, le puits, la bergerie d'Isaï, les pâturages autour. Limites naturelles (collines, murets), pas de mur invisible au milieu d'un chemin.
 - **Trois intérieurs au moins** : la maison d'Isaï, un atelier, une maison de voisin. Portes qui s'ouvrent, meubles, lumière différente dedans et dehors.
@@ -117,6 +117,8 @@ Compris dans la tranche verticale pour le déplacement ; reste ici ce qui la dé
 Critère : dans le premier chapitre, on marche jusqu'au troupeau avant que le lion n'arrive.
 
 ### 2. Une fronde qu'on vise
+
+Dans Bethléem, la visée manuelle est intégrée pour le lion. `joueur/visee.gd` fixe le plan de visée à l’armement et conserve le doigt actif. Le cadrage est initialisé vers le lion, puis reste fixe. `quetes/paturage.gd` applique la gravité et teste chaque segment du vol contre le décor et le lion. Les tests de la scène couvrent le tir raté, les deux impacts, l’annulation et les doigts concurrents. Le récit historique conserve son fonctionnement et le duel de Goliath reste à adapter.
 
 - Remplacer le « bon moment » par une visée : maintenir pour faire tourner la fronde, orienter, relâcher.
 - Trajectoire physique de la pierre, cible mobile, impact visible.

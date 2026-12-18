@@ -2,7 +2,13 @@
 
 ## Bethléem (monde ouvert)
 
-Dans [le village](godot/bethleem/bethleem.tscn), David commence chez Isaï. Choisis **Sortir**, puis va vers le puits. Parle à Noémi à l’est et à Ner à l’ouest. Leurs maisons se visitent par la porte. Au nord de la place, Éliab garde les bêtes près de la bergerie. Compte les brebis puis frappe le lion avec deux pierres pendant le même assaut. La visée est assistée. En cas d’échec, le lion revient.
+Dans [le village](godot/bethleem/bethleem.tscn), David commence chez Isaï. Choisis **Sortir**, puis va vers le puits. Parle à Noémi à l’est et à Ner à l’ouest. Leurs maisons se visitent par la porte. Au nord de la place, Éliab garde les bêtes près de la bergerie. Compte les brebis puis frappe le lion avec deux pierres pendant le même assaut. En cas d’échec, le lion revient.
+
+**Viser au pâturage.** À moins de 14 m du lion, maintiens le bouton de la fronde. La caméra passe au-dessus de l’épaule et le combat ralentit. Glisse pour placer le réticule sur la trajectoire du lion, légèrement en avant de lui, puis relâche. Le cadrage initial aide à repérer le lion. Le réticule reste indépendant de ses déplacements. Une pierre trop basse tombe au sol. Le compteur indique les impacts pendant l’assaut.
+
+Au clavier, maintiens **E** quand la fronde est la première action, oriente le réticule avec les flèches ou ZQSD et relâche **E** pour tirer. **Échap** annule la visée. À la souris, maintiens le bouton de visée et fais glisser.
+
+[Voir la visée à la fronde](docs/bethleem/visee.jpg)
 
 ![Place de Bethléem le matin](docs/bethleem/matin.jpg)
 

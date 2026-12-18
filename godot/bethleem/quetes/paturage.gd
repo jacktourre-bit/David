@@ -21,7 +21,7 @@ var repli := false
 var sursaut := 0.0
 var origine := Vector3.ZERO
 var but := Vector3.ZERO
-var duree := 0.0
+var vitesse := Vector3.ZERO
 var vol := 0.0
 
 func _ready() -> void:
@@ -153,28 +153,38 @@ func _fuir(delta: float) -> void:
 func peut_tirer() -> bool:
 	return lion.visible and not repli and not pierre.visible and touches < 2
 
-func lancer(depart: Vector3) -> void:
-	var distance := depart.distance_to(lion.position)
-	if not peut_tirer() or distance > PORTEE:
+func lancer(depart: Vector3, cible: Vector3) -> void:
+	if not peut_tirer():
 		return
-	origine = depart + Vector3.UP * 1.57
-	duree = clampf(distance / 20.0, 0.23, 0.7)
-	# Visée assistée sur la course prévue au départ. La pierre suit ensuite
-	# une parabole de pesanteur 9,81 m/s², sans correction en vol.
-	var position_future := _course(minf(1, charge + duree / DUREE_CHARGE))
-	but = position_future + Vector3.UP * 0.95
+	origine = depart
+	# Compenser la chute au point visé, sans prédire les déplacements du lion.
+	var duree := maxf(0.06, origine.distance_to(cible) / 31.0)
+	vitesse = (cible - origine) / duree + Vector3.UP * 4.905 * duree
 	vol = 0.0
 	pierre.visible = true
 	pierre.position = origine
 
 func _trajectoire(delta: float) -> void:
-	vol = minf(duree, vol + delta)
-	pierre.position = origine.lerp(but, vol / duree) + Vector3.UP * 4.905 * vol * (duree - vol)
-	if vol >= duree:
+	var precedent := pierre.position
+	vol += delta
+	var suivant := origine + vitesse * vol + Vector3.DOWN * 4.905 * vol * vol
+	# Balayer tout le segment pour que la pierre ne saute pas la cible à faible cadence.
+	var trajet := PhysicsRayQueryParameters3D.create(precedent, suivant, 1)
+	var mur := get_world_3d().direct_space_state.intersect_ray(trajet)
+	if not mur.is_empty():
+		suivant = mur.position
+	pierre.position = suivant
+	var centre := lion.position + Vector3.UP * 0.91
+	var proche := Geometry3D.get_closest_point_to_segment(centre, precedent, suivant)
+	if proche.distance_to(centre) < 0.83:
 		pierre.visible = false
+		but = proche
 		sursaut = 0.28
 		touches += 1
 		if touches == 1:
 			avis.emit("Touché ! Encore une pierre pour le faire fuir.")
 		else:
 			repousse.emit()
+	elif not mur.is_empty() or suivant.y <= 0.0 or vol >= 0.78:
+		pierre.visible = false
+		avis.emit("Manqué ! Vise un peu devant le lion.")

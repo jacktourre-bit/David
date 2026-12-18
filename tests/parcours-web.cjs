@@ -112,7 +112,14 @@ async function parcours(navigateur) {
   for (let i=0; i<8 && etat.quetes.troupeau !== 3; i++) {
     await attendre(() => etat.actions.includes("fronde") || etat.quetes.troupeau === 3)
     if (etat.quetes.troupeau === 3) break
-    await agir("fronde")
+    const y = 615 - etat.actions.indexOf("fronde")*103
+    const viser = (type, hauteur) => tactile.send("Input.dispatchTouchEvent", {
+      type, touchPoints:type === "touchEnd" ? [] : [{...point(1090,hauteur),id:45}]
+    })
+    await viser("touchStart",y)
+    await viser("touchMove",y-102)
+    await viser("touchEnd")
+    console.log("Lâcher de la fronde")
     const tir = image
     await attendre(() => image >= tir+2 || etat.quetes.troupeau === 3)
   }

@@ -49,9 +49,40 @@ func _ready() -> void:
 	verifier(jeu.actions.has("troupeau"), "Arrivée au pâturage")
 	jeu.agir("troupeau")
 	await get_tree().create_timer(0.2).timeout
+	var orientation: Transform3D = jeu.joueur.camera.transform
+	var clavier := InputEventKey.new()
+	clavier.pressed = true
+	clavier.keycode = KEY_E
+	jeu._input(clavier)
+	verifier(jeu.visee.active and jeu.joueur.bloque, "Armement au clavier")
+	clavier.keycode = KEY_ESCAPE
+	jeu._input(clavier)
+	verifier(not jeu.visee.active and not jeu.joueur.bloque and jeu.joueur.camera.transform.is_equal_approx(orientation), "Annulation et retour de la caméra")
+	var pression := InputEventScreenTouch.new()
+	pression.index = 45
+	pression.pressed = true
+	pression.position = Vector2(1090,615)
+	var fin := pression.duplicate() as InputEventScreenTouch
+	fin.pressed = false
+	var glissement := InputEventScreenDrag.new()
+	glissement.index = pression.index
+	glissement.position = pression.position + Vector2.UP * 102
+	jeu._input(pression)
+	verifier(jeu.visee.active, "Début de la visée")
+	fin.index = 96
+	jeu._input(fin)
+	verifier(jeu.visee.active, "Seul le doigt initial peut tirer")
+	fin.index = pression.index
+	jeu._input(fin)
+	verifier(jeu.paturage.pierre.visible, "La pierre part même quand la visée est mauvaise")
+	await get_tree().create_timer(0.9).timeout
+	verifier(jeu.paturage.touches == 0 and not jeu.paturage.pierre.visible, "Le tir trop bas manque le lion")
 	for tir in 2:
 		verifier(jeu.actions.has("fronde"), "Fronde disponible")
-		jeu.agir("fronde")
+		jeu._input(pression)
+		jeu._input(glissement)
+		fin.position = glissement.position
+		jeu._input(fin)
 		await get_tree().create_timer(0.9).timeout
 	verifier(jeu.quetes.etapes.troupeau == 3, "Lion repoussé")
 	jeu.agir("attendre/18")

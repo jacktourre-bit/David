@@ -36,6 +36,12 @@ func _ready() -> void:
 	jeu._placer(Vector3(0,0,-14.5), 0.0)
 	jeu.agir("troupeau")
 	await photo("lion")
+	var pression := InputEventScreenTouch.new()
+	pression.index = 17
+	pression.pressed = true
+	pression.position = Vector2(1090,615)
+	jeu._input(pression)
+	await photo("visee")
 	print("Vues dans ", ProjectSettings.globalize_path("user://vues"))
 	get_tree().quit()
 

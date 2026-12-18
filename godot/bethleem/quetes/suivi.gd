@@ -55,7 +55,7 @@ func evenement(cle: String) -> String:
 		"troupeau":
 			if etapes.troupeau == 1:
 				etapes.troupeau = 2
-				return "Un lion ! Lève ta fronde et tire !"
+				return "Maintiens, glisse vers le lion puis relâche."
 		"lion":
 			if etapes.troupeau == 2:
 				etapes.troupeau = 3

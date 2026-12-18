@@ -14,6 +14,8 @@ const LIEUX := {"isai": "Maison d’Isaï", "atelier": "Atelier de Ner", "voisin
 var quetes := Suivi.new()
 var zone := "isai"
 var suivi := 0
+var consulte := 0
+const Guide = preload("res://bethleem/interface/guide.gd")
 var page := ""
 var interlocuteur := ""
 var entretien: Dictionary = {}
@@ -242,6 +244,22 @@ func agir(cle: String) -> void:
 		"fermer": afficher("")
 		"nord": joueur.angle = 0.0
 		"journal": afficher("journal")
+		"guide":
+			consulte = suivi if suivi != 0 or quetes.etapes.troupeau != 3 else 3
+			afficher("guide")
+		"voir": consulte = int(parametre)
+		"orienter":
+			suivi = consulte
+			var d := Guide.destination(self, quetes.journal()[suivi].cible)
+			if d.dort:
+				agir("attendre/8")
+				afficher("guide")
+			else:
+				joueur.angle = d.angle
+				joueur.apparence.rotation.y = d.angle
+				afficher("")
+				aviser(d.etape + "  ·  " + d.direction)
+				enregistrer()
 		"pause": afficher("pause")
 		"son":
 			son.muet = not son.muet
@@ -326,6 +344,8 @@ func _input(e: InputEvent) -> void:
 		elif e.keycode == KEY_TAB and page in ["", "journal"]:
 			commande = "journal" if page == "" else "fermer"
 		elif page == "":
+			if e.keycode == KEY_G:
+				commande = "guide"
 			if e.keycode == KEY_N:
 				commande = "nord"
 			elif not actions.is_empty() and e.keycode in [KEY_E, KEY_SPACE, KEY_ENTER]:

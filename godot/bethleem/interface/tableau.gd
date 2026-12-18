@@ -13,6 +13,7 @@ func _draw() -> void:
 		return
 	match jeu.page:
 		"journal": _journal()
+		"guide": jeu.Guide.dessiner(self, jeu)
 		"talents": preload("res://bethleem/progression/livre.gd").dessiner(self, jeu)
 		"onction":
 			panneau(Rect2(290,596,700,82))
@@ -42,7 +43,8 @@ func _aventure() -> void:
 	texte(lieu, x+18, 56, 27, OR)
 	texte(jeu.horloge.cadran(), x+474, 56, 26, IVOIRE)
 	texte(quete.texte, x+18, 89, 22, IVOIRE)
-	bouton("journal", Rect2(929, 22, 174, 76), "Journal")
+	bouton("guide", Rect2(816, 22, 128, 76), "Guide")
+	bouton("journal", Rect2(954, 22, 151, 76), "Journal")
 	bouton("pause", Rect2(1115, 22, 136, 76), "Menu")
 	if dehors:
 		_carte(quete.cible)

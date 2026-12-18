@@ -11,7 +11,7 @@ const PLONGEE_INTERIEUR := deg_to_rad(24.0)
 
 @onready var camera: Camera3D = $Camera
 @onready var _manche: Manche = $Commandes/Manche
-var apparence := preload("res://bethleem/personnages/apparence.gd").new()
+var apparence := preload("res://bethleem/personnages/statue.gd").new()
 var angle := 0.0
 var pas_rapide := false
 var bloque := false:

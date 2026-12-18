@@ -36,6 +36,18 @@ static func verifier(jeu: Node3D) -> int:
 	var david: CharacterBody3D = jeu.joueur
 	var camera: Camera3D = david.camera
 	var armature := david.find_child("Skeleton3D", true, false) as Skeleton3D
+	var bras := armature.find_bone("Arm.L")
+	var bras_au_repos := armature.get_bone_pose_rotation(bras)
+	var corps := armature.get_node("David") as MeshInstance3D
+	var surface := corps.mesh.surface_get_arrays(0)
+	var points: PackedVector3Array = surface[Mesh.ARRAY_VERTEX]
+	var liens: PackedInt32Array = surface[Mesh.ARRAY_BONES]
+	var main_basse := false
+	for i in range(points.size()-1,-1,-1):
+		if points[i].x > 0.15 and points[i].y < 0.8 and corps.skin.get_bind_name(liens[i*4]) == "Arm.L":
+			main_basse = true
+			break
+	erreurs += _controler(main_basse,"La main gauche descend à hauteur de cuisse")
 	var cuisse := armature.find_bone("Thigh.R")
 	var repos := armature.get_bone_rest(cuisse).basis.get_rotation_quaternion()
 	var orientation: float = david.apparence.rotation.y
@@ -61,6 +73,7 @@ static func verifier(jeu: Node3D) -> int:
 	await _attendre(jeu, 8)
 	var avant := david.position
 	erreurs += _controler(armature.get_bone_count() == 67 and armature.get_bone_pose_rotation(cuisse).angle_to(repos) > 0.02, "Les pas de la statue sont animés")
+	erreurs += _controler(armature.get_bone_pose_rotation(bras).angle_to(bras_au_repos) > 0.04,"Le bras gauche accompagne le pas")
 	erreurs += _controler(avant.z < depart.z - 0.45 and absf(avant.x) < 0.05, "Marche au doigt vers le nord")
 	_toucher(jeu, 42, Vector2(775, 355), true)
 	_glisser(jeu, 42, Vector2(1089, 355))

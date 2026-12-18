@@ -5,6 +5,7 @@ extends Node3D
 const MODELE := preload("res://bethleem/personnages/villageois.glb")
 # Taille, accessoires, puis teint, tunique, bas, cheveux, châle et galon.
 const TENUES := {
+	"samuel": [1.84, ["Robe", "Tempes", "Barbe", "Coiffe"], "aa6749", "f7e3bb", "805337", "f5f0dc", "432552", "f2bd50"],
 	"david": [1.70, ["Tunique", "Boucles", "Sacoche", "Fronde"], "ca8456", "f8dca6", "966239", "733523", "116477", "e6ad58"],
 	"isai": [1.74, ["Robe", "Tempes", "Barbe", "Coiffe"], "b97850", "dcb480", "795539", "ece1c7", "913f2a", "ebcc89"],
 	"eliab": [1.82, ["Tunique", "Boucles", "Barbe"], "ba7650", "914234", "6b4432", "372225", "e5b263", "ffe3a2"],
@@ -78,7 +79,7 @@ func tirer() -> void:
 	_lecteur.speed_scale = 1.85
 	_lecteur.play("Lancer", 0.05)
 
-func _lever_bras(nom: String, suivant: String, direction: Vector3) -> void:
+func _lever_bras(nom: String, suivant: String, direction: Vector3, poids := 1.0) -> void:
 	var os := squelette.find_bone(nom)
 	var enfant := squelette.find_bone(suivant)
 	var parent := squelette.get_bone_global_pose(squelette.get_bone_parent(os))
@@ -86,7 +87,7 @@ func _lever_bras(nom: String, suivant: String, direction: Vector3) -> void:
 	var cible := repere.inverse() * global_basis * direction.normalized()
 	var rotation_os := squelette.get_bone_pose_rotation(os)
 	var axe := rotation_os * squelette.get_bone_pose_position(enfant).normalized()
-	squelette.set_bone_pose_rotation(os, Quaternion(axe, cible.normalized()) * rotation_os)
+	squelette.set_bone_pose_rotation(os, Quaternion.IDENTITY.slerp(Quaternion(axe, cible.normalized()), poids) * rotation_os)
 
 func poing() -> Vector3:
 	return squelette.to_global(squelette.get_bone_global_pose(squelette.find_bone("Fist.R")).origin)

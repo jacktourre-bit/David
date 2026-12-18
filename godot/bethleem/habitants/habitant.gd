@@ -17,6 +17,7 @@ var activite: String
 var dedans: bool
 var horaire: Emploi
 var apparence := Apparence.new()
+var gestes := preload("res://bethleem/personnages/gestes.gd").new()
 var etape: Dictionary
 var vitesse: float
 var attente_porte := 0.0
@@ -32,6 +33,8 @@ func installer(cle: String) -> void:
 	vitesse = 2.3 if id == "enfant" else (1.55 if id == "isai" else 1.9)
 	posture.add_child(apparence)
 	apparence.configurer(id)
+	apparence.add_child(gestes)
+	gestes.installer(apparence, id)
 
 # Au chargement et après un repos de David, le trajet a déjà eu lieu.
 func regler_heure(heure: float) -> void:
@@ -41,6 +44,7 @@ func regler_heure(heure: float) -> void:
 	attente_porte = 0.0
 	_arriver()
 	apparence.animer(0, 0)
+	gestes.actualiser(1.0, activite, INF)
 
 func actualiser(heure: float, delta: float, david: Vector3) -> void:
 	var prochain := horaire.en_cours(heure)
@@ -60,6 +64,15 @@ func actualiser(heure: float, delta: float, david: Vector3) -> void:
 		var distance := vers_david.length()
 		_orienter(vers_david if distance < 3.3 and distance > 0.3 else etape.regard, delta)
 	apparence.animer(allure, delta)
+	gestes.actualiser(delta, activite, david.distance_to(position))
+
+func parler(delta: float, david: Vector3) -> void:
+	var direction := david - position
+	direction.y = 0
+	if direction.length_squared() > .01:
+		_orienter(direction, delta)
+	apparence.animer(0, delta)
+	gestes.actualiser(delta, "Parole", direction.length())
 
 func _seuil() -> Vector3:
 	if dedans:

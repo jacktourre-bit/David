@@ -8,7 +8,7 @@ var doigt := -1
 func ouvrir(joueur: CharacterBody3D) -> void:
 	cadre = joueur.camera.transform
 	angle = joueur.apparence.rotation.y
-	joueur.apparence.rotation.y = joueur.angle + PI - 0.26
+	joueur.apparence.rotation.y = joueur.angle + PI
 	cadrer(joueur, true)
 
 func cadrer(joueur: CharacterBody3D, visage: bool) -> void:

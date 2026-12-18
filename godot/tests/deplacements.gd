@@ -59,6 +59,7 @@ static func verifier(jeu: Node3D) -> int:
 	var orientation: float = david.apparence.rotation.y
 	jeu.agir("portrait")
 	var tour: float = david.apparence.rotation.y
+	erreurs += _controler(absf(angle_difference(tour,david.angle+PI)) < 0.001,"Le portrait s’ouvre de face")
 	_toucher(jeu, 37, Vector2(640,350), true)
 	_glisser(jeu, 37, Vector2(750,350), Vector2(110,0))
 	_toucher(jeu, 37, Vector2(750,350), false)

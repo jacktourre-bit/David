@@ -68,5 +68,6 @@ Le modèle appuis.glb reprend les scans crédités ci-dessus (3DWP, Jerry Fisher
 Thomas Flynn et Statens Museum for Kunst). Adaptation dans Godot sous CC BY 4.0
 avec animations du squelette, tunique, galons, baudrier et sacoche.
 Dans Bethléem, bras gauche reconstruit par symétrie du bras droit et tête redressée. Mains originales modelées avec NumPy et VTK (art/david/main.py), puis intégrées dans Godot.
+Articulation des doigts, sculpture du cou, galons de la tunique et bourse réalisés pour le jeu. Ombres locales précalculées sur le maillage adapté avec art/david/relief.py.
 Les textures du sol, de la végétation, du mobilier et des façades sont originales.
 Les visages et les costumes des villageois sont retravaillés sur le modèle Quaternius cité ci-dessus.

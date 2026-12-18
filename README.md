@@ -1,5 +1,13 @@
 # David – L’Élu
 
+## Où aller à Bethléem ?
+
+Touche **Guide** en haut de l’écran ou appuie sur **G**. Choisis l’histoire ou une des deux quêtes de village. **Me tourner vers l’objectif** sélectionne cette quête et oriente David vers la prochaine porte ou la cible. Avance avec le joystick et contourne les obstacles. La distance est mesurée en ligne droite. Après une porte ou si un habitant a bougé, rouvre le guide.
+
+Si la personne dort, **Attendre 8 h** fait avancer l’heure. Le guide affiche alors sa nouvelle position. La première case indique quand tu as atteint la fin du récit disponible. Ce guide est gratuit dès le départ. Le talent d’orientation ajoute une flèche permanente en jeu.
+
+[Départ chez Isaï](docs/bethleem/depart-guide.jpg) · [Retrouver Noémi](docs/bethleem/orientation.jpg)
+
 ### Après le lion
 
 Retourne auprès d’Isaï, puis rejoins Samuel dans la maison familiale. Les réponses changent la foi et les souvenirs des proches. L’onction de David suit 1 Samuel 16. Une partie antérieure où le lion a déjà fui débloque cette suite automatiquement.

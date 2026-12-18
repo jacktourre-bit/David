@@ -15,6 +15,9 @@ func _ready() -> void:
 	accueil.free()
 	add_child(jeu)
 	await photo("depart")
+	jeu.agir("guide")
+	await photo("depart-guide")
+	jeu.agir("fermer")
 	for lieu in jeu.LIEUX:
 		jeu.zone = lieu
 		jeu._placer(jeu.Plan.CENTRES[lieu] + Vector3(0,0,1.3), 0.0)
@@ -22,6 +25,10 @@ func _ready() -> void:
 	jeu.zone = ""
 	jeu._placer(Vector3(-2,0,7), -0.27)
 	await photo("matin")
+	jeu.agir("guide")
+	jeu.agir("voir/1")
+	await photo("orientation")
+	jeu.agir("fermer")
 	jeu._placer(Vector3(1,0,9.3), -0.15)
 	jeu.agir("parler/isai")
 	await photo("dialogue")

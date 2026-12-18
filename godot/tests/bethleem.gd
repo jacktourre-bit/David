@@ -20,6 +20,11 @@ func _ready() -> void:
 	add_child(jeu)
 	await get_tree().process_frame
 	verifier(jeu.zone == "isai" and jeu.actions.has("porte/isai"), "Départ chez Isaï")
+	jeu.agir("guide")
+	await get_tree().process_frame
+	verifier(jeu.page == "guide" and jeu.joueur.bloque and jeu.tableau.boutons.has("orienter"), "Guide accessible au départ")
+	jeu.agir("orienter")
+	verifier(cos(jeu.joueur.angle) < -0.99, "Direction de la sortie")
 	jeu.agir("porte/isai")
 	await get_tree().create_timer(0.6).timeout
 	verifier(jeu.zone == "", "Sortie dans le village")
@@ -122,6 +127,17 @@ func _ready() -> void:
 	add_child(jeu)
 	verifier(jeu.quetes.etapes.onction == 3 and jeu.quetes.conversations.has("samuel"), "Onction conservée")
 	verifier(jeu.joueur.pas_rapide and jeu.talents.acquis("guide") and jeu.son.muet, "Talents et son conservés")
+	jeu.agir("guide")
+	jeu.agir("voir/3")
+	await get_tree().process_frame
+	verifier(jeu.tableau.boutons.has("journal"), "Fin du récit indiquée")
+	jeu.agir("attendre/22")
+	jeu.agir("guide")
+	jeu.agir("voir/2")
+	jeu.agir("orienter")
+	verifier(jeu.page == "guide" and jeu.horloge.heure == 8.0, "Attente du réveil du potier")
+	jeu.agir("orienter")
+	verifier(jeu.suivi == 2 and jeu.page.is_empty(), "Suivi de la cruche")
 	erreurs += await preload("res://tests/journee.gd").verifier(jeu.population, jeu.village.obstacles + jeu.interieurs.obstacles)
 	print("Bethléem — erreurs = ", erreurs)
 	get_tree().quit(erreurs)

@@ -1,7 +1,7 @@
 extends RefCounted
 
 # Chaque échange porte une clé stable pour retenir la réponse choisie.
-# Une seule branche (la première) propose parfois une action.
+# Chaque quête décide si l’une ou les deux réponses font avancer son histoire.
 static func _echange(cle: String, texte: String, choix_a: String, suite_a: String,
 		choix_b: String, suite_b: String, action: String = "") -> Dictionary:
 	return {
@@ -19,6 +19,13 @@ static func salut(id: String, heure: float, etapes: Dictionary, foi: int) -> Str
 		return "Je sens du pain chaud !"
 	if id == "potier" and etapes.eau == 2:
 		return "Voilà mon eau !"
+	if id == "isai" and etapes.onction == 1:
+		return "Par ici, mon fils !"
+	if etapes.onction == 2:
+		if id == "samuel":
+			return "Approche, David."
+		if id in ["isai", "eliab", "abinadab"]:
+			return "Samuel t’attend !"
 	if heure >= 18:
 		return "Bonsoir, David !"
 	if foi >= 3:
@@ -39,25 +46,46 @@ static func _moment(heure: float, activite: String) -> String:
 
 
 static func ouvrir(id: String, heure: float, activite: String, etapes: Dictionary,
-		souvenirs: Dictionary, foi: int) -> Dictionary:
-	var echange := _rencontre(id, etapes, souvenirs, foi)
+		souvenirs: Dictionary, foi: int, voeu: int) -> Dictionary:
+	var echange := _rencontre(id, etapes, souvenirs, foi, voeu)
 	if not echange.is_empty():
 		echange.texte = _moment(heure, activite) + echange.texte
 	return echange
 
 
-static func _rencontre(id: String, etapes: Dictionary, souvenirs: Dictionary, foi: int) -> Dictionary:
+static func _rencontre(id: String, etapes: Dictionary, souvenirs: Dictionary, foi: int, voeu: int) -> Dictionary:
 	var sauves: bool = etapes.troupeau == 3
 	match id:
+		"samuel":
+			if etapes.onction == 2:
+				return _echange("onction", "L’Éternel regarde au cœur. Il m’a dit ceci en te voyant. « Lève-toi, donne-lui l’onction. C’est lui ! »",
+					"Me voici. J’apprendrai à servir.", "Je verse cette huile sur ta tête devant tes frères. Que l’Esprit de l’Éternel soit avec toi.  ·  Foi +1",
+					"Pourquoi moi, le plus jeune ?", "Le Seigneur t’a choisi, David. Je verse cette huile sur ta tête devant tes frères.", "onction")
+			if etapes.onction == 3:
+				return _echange("conseil", "Garde en mémoire ce jour, David.",
+					"Que dois-je faire maintenant ?", "Commence par prendre soin de ceux que le Seigneur t’a confiés.",
+					"Je n’oublierai pas.", "Va en paix, fils d’Isaï.")
+			return {}
 		"isai":
-			if souvenirs.get("retour", -1) == 0:
-				return _echange("louange", "Ton chant pour le Seigneur porte jusque dans les champs.",
-					"Je chanterai pour les petits.", "Ils s’endorment toujours à la seconde strophe.",
-					"Et toi, père, te souviens-tu des mots ?", "Mon père les chantait déjà à mon chevet.")
-			if sauves:
+			if etapes.onction == 1:
+				if souvenirs.has("retour"):
+					return _echange("appel", "Samuel a vu tes sept frères. Il a demandé s’il me restait encore un fils.",
+						"Tu lui as parlé de moi ?", "Oui. Il t’attend à la maison. Hâte-toi !",
+						"Et le troupeau ?", "Je m’en charge. Va retrouver Samuel à la maison.", "convocation")
 				return _echange("retour", "Tu les as toutes ramenées. À qui dois-tu ta force, mon fils ?",
-					"Le Seigneur m’a délivré.", "N’oublie jamais sa bonté, même aux jours de victoire.  ·  Foi +1",
-					"J’ai la main sûre.", "Et qui a donné l’adresse à ta main, David ?", "gratitude")
+					"Le Seigneur m’a délivré.", "Rends-lui grâce. Samuel a vu tes sept frères et t’attend à la maison.  ·  Foi +1",
+					"J’ai la main sûre.", "Et qui t’a donné cette adresse ? Samuel a vu tes sept frères. Il t’attend à la maison.", "convocation")
+			if etapes.onction == 2:
+				return _echange("attente", "Nous ne nous mettrons pas à table avant ta venue, David.",
+					"Où est Samuel ?", "À la maison. Il a demandé à voir mon dernier fils.",
+					"J’y vais, père.", "Va, mon fils.")
+			if etapes.onction == 3:
+				var pere := "Tu voulais savoir pourquoi le Seigneur t’avait choisi. Moi aussi, je m’interroge."
+				if voeu == 0:
+					pere = "Tu as promis de servir. N’oublie jamais ces mots, mon fils."
+				return _echange("louange", pere,
+					"Je retournerai garder nos bêtes.", "Tu retrouveras le petit agneau près de sa mère.",
+					"Chantons pour l’Éternel, père.", "Va chercher ta harpe. Je connais encore les paroles.")
 			var appel := "Tes frères ont vu des traces près du pâturage. Va compter nos bêtes, au nord du puits."
 			if etapes.troupeau == 2:
 				appel = "J’entends les brebis qui s’affolent. Prends ta fronde et cours !"
@@ -86,6 +114,13 @@ static func _rencontre(id: String, etapes: Dictionary, souvenirs: Dictionary, fo
 				return _echange("partage", "Mon estomac gronde plus fort qu’un lion. Que portes-tu là ?",
 					"Du pain de la part de Noémi.", "Merci, petit frère ! Rompons-le ensemble.  ·  Foi +1",
 					"Je reviendrai dans un instant.", "Ne tarde pas trop, j’ai grand-faim.", "donner_pain")
+			if etapes.onction == 3:
+				var frere := "En me voyant, Samuel croyait avoir trouvé l’élu. C’est sur toi qu’il a versé l’huile."
+				if voeu == 0:
+					frere = "Tu parlais de servir. J’aimerais te voir tenir parole, petit frère."
+				return _echange("aine", frere,
+					"Je garderai les brebis avec toi.", "Alors prends le côté du ravin. Je surveillerai le sentier.",
+					"Tu es toujours mon aîné, Éliab.", "Et toi mon petit frère. Rien n’a changé entre nous.")
 			var mot := "As-tu vu le petit agneau qui s’écarte toujours du troupeau ?"
 			if etapes.pain == 3:
 				mot = "La galette de Noémi m’a rendu mes forces !"
@@ -114,6 +149,10 @@ static func _rencontre(id: String, etapes: Dictionary, souvenirs: Dictionary, fo
 				"Comment le rends-tu solide ?", "Je le laisse sécher à l’ombre, puis le feu du four le durcit.",
 				"Bonne cuisson !", "Que la paix t’accompagne, berger.")
 		"abinadab":
+			if etapes.onction == 3:
+				return _echange("temoin", "Je revois la corne d’huile dans la main de Samuel. Tu tremblais un peu.",
+					"Toi aussi, tu avais peur ?", "Je retenais mon souffle. Même Éliab se taisait.",
+					"J’entends encore sa voix.", "Il parlait du cœur. Je m’en souviendrai quand je regarderai les hommes.")
 			var conseil := "Des empreintes larges comme ma paume, sans trace de griffes. Un lion rôde au nord."
 			if sauves:
 				conseil = "La poussière retombe. On n’entend plus que les clochettes."

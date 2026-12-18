@@ -1,5 +1,11 @@
 # David – L’Élu
 
+## Voir la statue dans Bethléem
+
+Choisis **Menu → Voir David**. Glisse pour le tourner et touche **En pied** ou **Visage** pour changer de cadrage. Fermer rétablit la caméra du jeu.
+
+[Portrait](docs/bethleem/portrait.jpg) · [En pied](docs/bethleem/statue.jpg) · [La place](docs/bethleem/matin.jpg)
+
 ## Où aller à Bethléem ?
 
 Touche **Guide** en haut de l’écran ou appuie sur **G**. Choisis l’histoire ou une des deux quêtes de village. **Me tourner vers l’objectif** sélectionne cette quête et oriente David vers la prochaine porte ou la cible. Avance avec le joystick et contourne les obstacles. La distance est mesurée en ligne droite. Après une porte ou si un habitant a bougé, rouvre le guide.
@@ -103,7 +109,7 @@ Après une modification du jeu, installer les modèles d’export officiels de G
 
 ## Statue interactive
 
-La [statue en 3D](web/statue/) est intégrée à la page d’accueil et à l’atelier sous `/statue/`. Le bouton « Lire le pas » anime le [GLB articulé](godot/appuis.glb) à 67 os. Ce fichier sert au récit et à la visionneuse. Bethléem emploie le berger habillé du modèle partagé villageois.glb. Les crédits sont dans [art/david/Credits.txt](art/david/Credits.txt). La statue sur socle reste dans les [archives](archives/socle/) hors du jeu et du site.
+La [statue en 3D](web/statue/) est intégrée à la page d’accueil et à l’atelier sous `/statue/`. Le bouton « Lire le pas » anime le [GLB articulé](godot/appuis.glb) à 67 os. Ce fichier sert au récit et à la visionneuse. Bethléem anime cette même sculpture habillée en berger. Les habitants utilisent le modèle partagé villageois.glb. Les crédits sont dans [art/david/Credits.txt](art/david/Credits.txt). La statue sur socle reste dans les [archives](archives/socle/) hors du jeu et du site.
 
 ## Vérifier Bethléem
 

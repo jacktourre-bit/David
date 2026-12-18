@@ -1,6 +1,27 @@
 # David – L’Élu
 
-## Campagne jouable
+## Bethléem (monde ouvert)
+
+Dans [le village](godot/bethleem/bethleem.tscn), David commence chez Isaï. Choisis **Sortir**, puis va vers le puits. Parle à Noémi à l’est et à Ner à l’ouest. Leurs maisons se visitent par la porte. Au nord de la place, Éliab garde les bêtes près de la bergerie. Compte les brebis puis frappe le lion avec deux pierres pendant le même assaut. La visée est assistée. En cas d’échec, le lion revient.
+
+![Place de Bethléem le matin](docs/bethleem/matin.jpg)
+
+[Soir](docs/bethleem/soir.jpg) · [Nuit](docs/bethleem/nuit.jpg) · [Maison d’Isaï](docs/bethleem/isai.jpg) · [Atelier](docs/bethleem/atelier.jpg) · [Chez Noémi](docs/bethleem/voisine.jpg) · [Dialogue](docs/bethleem/dialogue.jpg) · [Journal](docs/bethleem/journal.jpg) · [Lion](docs/bethleem/lion.jpg)
+
+| Action | Au doigt, en paysage | Au clavier |
+| --- | --- | --- |
+| Marcher | Glisser sur le disque à gauche | ZQSD ou flèches |
+| Orienter la caméra | Glisser à droite | J ou L |
+| Viser le nord dehors | Toucher la carte | N |
+| Agir ou choisir une réponse | Toucher le bouton correspondant | E pour l’action principale, 1 ou 2 pour les réponses |
+| Consulter les quêtes | Journal | Tab |
+| Pause | Menu | P ou Échap |
+
+Le losange doré indique la cible suivie. Les points verts représentent les habitants dehors. Une journée dure quinze minutes de jeu actif. Le menu permet aussi d’attendre 8 h, 18 h ou 22 h. Les habitants rentrent dormir la nuit. Les choix changent les répliques et certains rapportent des points de foi.
+
+**Sauvegarder et quitter** ramène à l’accueil. Relancer Bethléem reprend la position, la caméra, l’heure, les quêtes et les conversations dans le même navigateur si le stockage local est disponible. La sauvegarde automatique utilise `user://bethleem.json`. Sur le web, le jeu lit en priorité la copie locale synchrone `david.bethleem.1` pour retrouver la dernière action même après un rechargement rapide. Le récit conserve son fichier séparé. Pour l’instant, seul Bethléem est explorable librement. La progression entre les deux modes est indépendante.
+
+## Récit en dix-huit chapitres
 
 La scène [La vallée d’Éla](godot/vallee.tscn) raconte la vie de David en quatre actes et un épilogue, soit dix-huit chapitres en 3D. Une partie dure une quinzaine de minutes. Le jeu fonctionne hors ligne. Ses décors et ses sons sont générés dans Godot.
 
@@ -60,4 +81,10 @@ Après une modification du jeu, installer les modèles d’export officiels de G
 
 ## Statue interactive
 
-La [statue en 3D](web/statue/) est intégrée à la page d’accueil et à l’atelier sous `/statue/`. Le bouton « Lire le pas » anime le [GLB articulé](godot/appuis.glb) à 67 os. Ce même fichier sert au jeu et à la visionneuse. Les crédits sont dans [art/david/Credits.txt](art/david/Credits.txt). La statue sur socle reste dans les [archives](archives/socle/) hors du jeu et du site.
+La [statue en 3D](web/statue/) est intégrée à la page d’accueil et à l’atelier sous `/statue/`. Le bouton « Lire le pas » anime le [GLB articulé](godot/appuis.glb) à 67 os. Ce fichier sert au récit et à la visionneuse. Bethléem emploie le berger habillé du modèle partagé villageois.glb. Les crédits sont dans [art/david/Credits.txt](art/david/Credits.txt). La statue sur socle reste dans les [archives](archives/socle/) hors du jeu et du site.
+
+## Vérifier Bethléem
+
+- `sh godot/tests/test.sh` couvre les deux scènes. Pour le village, le script simule les entrées, la collision contre le puits, les portes, la remise du pain, les tirs, la reprise et une journée complète des six habitants.
+- `xvfb-run -a sh godot/tests/vues.sh` crée les captures dans un dossier de données temporaire et affiche son chemin.
+- Après `node build.mjs`, servir `dist` sur le port 4176. Lancer `node tests/parcours-web.cjs` avec Playwright disponible dans Node et Chromium installé. La variable `CHROMIUM` permet de préciser son chemin. Ce parcours ouvre un navigateur isolé en paysage et pilote le jeu uniquement par des gestes tactiles simulés. Le paramètre `?parcours=1` active la lecture de l’état du jeu dans la console locale pour les assertions.

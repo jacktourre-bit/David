@@ -1,0 +1,68 @@
+extends Node
+
+const Scene := preload("res://bethleem/bethleem.tscn")
+const Sauvegarde := preload("res://bethleem/sauvegarde.gd")
+var erreurs := 0
+
+func verifier(ok: bool, detail: String) -> void:
+	if not ok:
+		erreurs += 1
+		push_error(detail)
+
+func _ready() -> void:
+	if not OS.get_user_data_dir().contains("/.local/test-"):
+		get_tree().quit(1)
+		return
+	var ancien := FileAccess.open(Sauvegarde.FICHIER, FileAccess.WRITE)
+	ancien.store_string('{"checkpoint":5}')
+	ancien.close()
+	var jeu := Scene.instantiate()
+	add_child(jeu)
+	await get_tree().process_frame
+	verifier(jeu.zone == "isai" and jeu.actions.has("porte/isai"), "Départ chez Isaï")
+	jeu.agir("porte/isai")
+	await get_tree().create_timer(0.6).timeout
+	verifier(jeu.zone == "", "Sortie dans le village")
+	erreurs += await preload("res://tests/deplacements.gd").verifier(jeu)
+	for porte in ["atelier", "voisine"]:
+		jeu.joueur.placer(jeu.Plan.PORTES[porte]+jeu.Plan.NORMALES[porte]*1.6, 0, false)
+		await get_tree().process_frame
+		await get_tree().process_frame
+		verifier(jeu.actions.has("porte/"+porte), "Seuil de "+porte)
+		jeu.agir("porte/"+porte)
+		await get_tree().create_timer(0.6).timeout
+		verifier(jeu.zone == porte and jeu.actions.has("porte/"+porte), "Entrée dans "+porte)
+		jeu.agir("porte/"+porte)
+		await get_tree().create_timer(0.6).timeout
+		verifier(jeu.zone.is_empty(), "Sortie de "+porte)
+	for id in ["voisine", "eliab"]:
+		jeu.joueur.placer(jeu.population.personnes[id].position + Vector3.BACK, 0, false)
+		await get_tree().process_frame
+		await get_tree().process_frame
+		verifier(jeu.actions.has("parler/"+id), "Dialogue avec "+id)
+		jeu.agir("parler/"+id)
+		jeu.agir("reponse/0")
+		jeu.agir("fermer")
+		verifier(jeu.quetes.etapes.pain == (1 if id == "voisine" else 3), "Galette chez "+id)
+	jeu.joueur.placer(Vector3(0,0,-15), 0, false)
+	await get_tree().process_frame
+	verifier(jeu.actions.has("troupeau"), "Arrivée au pâturage")
+	jeu.agir("troupeau")
+	await get_tree().create_timer(0.2).timeout
+	for tir in 2:
+		verifier(jeu.actions.has("fronde"), "Fronde disponible")
+		jeu.agir("fronde")
+		await get_tree().create_timer(0.9).timeout
+	verifier(jeu.quetes.etapes.troupeau == 3, "Lion repoussé")
+	jeu.agir("attendre/18")
+	var lieu: Vector3 = jeu.joueur.position
+	var donnees: Dictionary = jeu.quetes.donnees()
+	verifier(jeu.enregistrer(), "Écriture de la partie")
+	jeu.free()
+	jeu = Scene.instantiate()
+	add_child(jeu)
+	verifier(jeu.zone == "" and lieu.is_equal_approx(jeu.joueur.position) and is_equal_approx(jeu.horloge.heure,18.0), "Reprise du lieu et de l’heure")
+	verifier(jeu.quetes.donnees() == donnees and donnees.conversations.has("eliab"), "Reprise des quêtes et dialogues")
+	erreurs += await preload("res://tests/journee.gd").verifier(jeu.population, jeu.village.obstacles + jeu.interieurs.obstacles)
+	print("Bethléem — erreurs = ", erreurs)
+	get_tree().quit(erreurs)

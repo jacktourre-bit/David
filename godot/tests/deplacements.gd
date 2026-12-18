@@ -1,0 +1,92 @@
+extends RefCounted
+
+# Passer par le contrôleur du village comme le feraient Safari et le clavier.
+static func _toucher(jeu: Node3D, doigt: int, point: Vector2, actif: bool) -> void:
+	var geste := InputEventScreenTouch.new()
+	geste.index = doigt
+	geste.position = point
+	geste.pressed = actif
+	jeu._input(geste)
+
+static func _glisser(jeu: Node3D, doigt: int, point: Vector2) -> void:
+	var geste := InputEventScreenDrag.new()
+	geste.index = doigt
+	geste.position = point
+	jeu._input(geste)
+
+static func _touche(jeu: Node3D, code: Key, actif: bool) -> void:
+	var touche := InputEventKey.new()
+	touche.keycode = code
+	touche.pressed = actif
+	jeu._input(touche)
+
+static func _attendre(jeu: Node3D, pas: int) -> void:
+	for i in pas:
+		await jeu.get_tree().physics_frame
+
+static func _controler(ok: bool, detail: String) -> int:
+	if ok:
+		return 0
+	push_error(detail)
+	return 1
+
+static func verifier(jeu: Node3D) -> int:
+	var erreurs := 0
+	var david: CharacterBody3D = jeu.joueur
+	var camera: Camera3D = david.camera
+	var animations := david.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	var depart := Vector3(0, 0, 10.25)
+	david.placer(depart, 0.0, false)
+	await _attendre(jeu, 2)
+	erreurs += _controler(camera.global_position.z > depart.z and camera.global_position.z < 12.0,
+			"La caméra reste entre David et le mur de la maison")
+
+	# Deux doigts indépendants, l’un marche et l’autre pivote vers l’est.
+	_toucher(jeu, 17, Vector2(154, 558), true)
+	_glisser(jeu, 17, Vector2(154, 480))
+	await _attendre(jeu, 8)
+	var avant := david.position
+	erreurs += _controler(animations != null and animations.current_animation in ["Marche", "Course"]
+			and animations.current_animation_position > 0.0, "Les pas de David sont animés")
+	erreurs += _controler(avant.z < depart.z - 0.45 and absf(avant.x) < 0.05, "Marche au doigt vers le nord")
+	_toucher(jeu, 42, Vector2(775, 355), true)
+	_glisser(jeu, 42, Vector2(1089, 355))
+	_toucher(jeu, 42, Vector2(1089, 355), false)
+	await _attendre(jeu, 8)
+	erreurs += _controler(-camera.global_basis.z.x > 0.75, "Rotation de la caméra vers l’est")
+	erreurs += _controler(david.position.x > avant.x + 0.45 and absf(david.position.z - avant.z) < 0.05,
+			"Le premier doigt continue la marche dans la direction de la caméra")
+	_toucher(jeu, 17, Vector2(154, 480), false)
+	var arret := david.position
+	await _attendre(jeu, 3)
+	erreurs += _controler(david.position.distance_to(arret) < 0.02, "Arrêt en relâchant le manche")
+
+	erreurs += _controler(animations != null and animations.current_animation == "Repos", "Retour au repos")
+
+	# Le geste interrompu par la pause ne doit pas reprendre tout seul.
+	_toucher(jeu, 19, Vector2(230, 550), true)
+	_glisser(jeu, 19, Vector2(310, 550))
+	_touche(jeu, KEY_P, true)
+	_touche(jeu, KEY_P, false)
+	_toucher(jeu, 19, Vector2(310, 550), false)
+	await _attendre(jeu, 2)
+	erreurs += _controler(jeu.page == "pause" and david.bloque, "Blocage du joueur en pause")
+	_touche(jeu, KEY_P, true)
+	_touche(jeu, KEY_P, false)
+	await _attendre(jeu, 2)
+	erreurs += _controler(not david.bloque and david.position.distance_to(arret) < 0.02,
+			"Aucun déplacement résiduel au retour au jeu")
+
+	# Le puits est au centre du village. Le longer après l’avoir heurté.
+	david.placer(Vector3(0, 0, 2.65), 0.0, false)
+	_touche(jeu, KEY_Z, true)
+	await _attendre(jeu, 22)
+	erreurs += _controler(david.is_on_floor() and david.is_on_wall() and david.position.z > 1.4 and david.position.z < 1.9,
+			"Z fait avancer David jusqu’au puits sans le traverser")
+	_touche(jeu, KEY_Z, false)
+	_touche(jeu, KEY_RIGHT, true)
+	await _attendre(jeu, 8)
+	_touche(jeu, KEY_RIGHT, false)
+	erreurs += _controler(david.position.x > 0.45, "Déplacement latéral par flèche le long du puits")
+	david.placer(depart, 0.0, false)
+	return erreurs

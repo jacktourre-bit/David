@@ -3,7 +3,7 @@ config_version=5
 
 [application]
 config/name="David - L'Élu"
-run/main_scene="res://vallee.tscn"
+run/main_scene="res://bethleem/accueil.tscn"
 config/features=PackedStringArray("4.4", "GL Compatibility")
 run/max_fps=60
 
@@ -25,3 +25,5 @@ pointing/emulate_mouse_from_touch=false
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 environment/defaults/default_clear_color=Color(0.06, 0.1, 0.13, 1)
+lights_and_shadows/directional_shadow/size=1024
+lights_and_shadows/directional_shadow/size.mobile=1024

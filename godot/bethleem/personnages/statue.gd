@@ -47,7 +47,7 @@ func animer(vitesse: float, delta: float) -> void:
 		_tourner("Shin"+cote,Vector3.RIGHT,0.82*pli)
 		_tourner("Foot"+cote,Vector3.RIGHT,pas*sens*0.32-0.25*pli)
 	_tourner("Chest",Vector3.UP,0.065*pas+0.009*sin(temps*2.8))
-	_tourner("Head",Vector3.UP,-0.27+0.05*sin(temps*1.6))
+	_tourner("Head",Vector3.UP,0.016*sin(temps*1.6))
 	var leve := 1.0 if en_visee else smoothstep(0,0.42,lancer)
 	_tourner("Arm.L",Vector3.RIGHT,0.36*pas-0.055+0.016*sin(temps*2.8))
 	_tourner("Arm.R",Vector3(1,0,-0.42*leve).normalized(),lerpf(-pas*0.38-0.05,1.98,leve))

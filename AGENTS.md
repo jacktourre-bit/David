@@ -19,6 +19,7 @@ Un lot est réussi s'il rapproche le jeu de cette cible. Les quatre piliers à f
 ### Bethléem
 David réutilise appuis.glb via personnages/statue.gd et habit.gd. Les PNJ conservent leur armature distincte. Vérifier la marche et la rotation tactile avec PORTRAIT=1 node tests/parcours-web.cjs après export.
 personnages/bras.gd adapte une seule fois le maillage de Bethléem aux dimensions du scan. Après un changement de GLB, contrôler les raccords du cou et des poignets. Pour les oliviers et les cyprès, conserver uniquement les rameaux texturés sans volumes opaques dans les couronnes.
+Le maillage commun des deux mains est généré hors jeu avec python art/david/main.py (NumPy et VTK). Conserver le fichier main.obj et son fichier .import pour les exports.
 Le bouton Guide utilise interface/guide.gd. Pour toute nouvelle quête, prévoir un conseil, un repère et la mise à jour de la fin jouable. Vérifier avec GUIDE=1 node tests/parcours-web.cjs sur dist.
 Après le lion, le suivi onction mène à Isaï puis Samuel. Conserver les identifiants de talents et la migration dans quetes/suivi.gd. Tester le nouveau trajet avec ONCTION=1 node tests/parcours-web.cjs dans le même environnement que le parcours web standard. Les gestes, sons, talents et le prophète se trouvent dans personnages, son, progression et samuel sous godot/bethleem.
 

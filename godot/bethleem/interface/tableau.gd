@@ -13,6 +13,10 @@ func _draw() -> void:
 		return
 	match jeu.page:
 		"journal": _journal()
+		"talents": preload("res://bethleem/progression/livre.gd").dessiner(self, jeu)
+		"onction":
+			panneau(Rect2(290,596,700,82))
+			texte("Samuel donne l’onction à David   ·   1 Samuel 16",290,647,25,OR,700)
 		"pause": _pause()
 		"dialogue": _dialogue()
 		_: _aventure()
@@ -45,10 +49,12 @@ func _aventure() -> void:
 		for id in Plan.PORTES:
 			if position_david.distance_to(Plan.PORTES[id]) < 8:
 				_etiquette(Plan.PORTES[id] + Vector3.UP*2.7, jeu.LIEUX[id], PALE)
-	for id in jeu.population.personnes:
-		var p: Node3D = jeu.population.personnes[id]
+	for id in jeu.personnes:
+		var p: Node3D = jeu.personnes[id]
 		if p.position.distance_to(position_david) < 9:
 			_etiquette(p.position + Vector3.UP * (1.55 if id == "enfant" else 2.03), p.prenom, OR if quete.cible == id else IVOIRE)
+	if jeu.talents.acquis("guide"):
+		_guider(quete.cible)
 	var y := 569
 	for cle in jeu.actions:
 		bouton(cle, Rect2(944, y, 292, 92), jeu.actions[cle], y == 569, 25)
@@ -94,8 +100,8 @@ func _carte(cible: String) -> void:
 		"troupeau": objectif = Plan.TROUPEAU
 		"lion": objectif = jeu.paturage.lion.position
 		"puits": objectif = Plan.PUITS
-	for id in jeu.population.personnes:
-		var personne: Node3D = jeu.population.personnes[id]
+	for id in jeu.personnes:
+		var personne: Node3D = jeu.personnes[id]
 		var point: Vector3 = Plan.PORTES[personne.logis] if personne.dedans else personne.position
 		if cible == id:
 			objectif = point
@@ -110,7 +116,7 @@ func _carte(cible: String) -> void:
 	texte("N", CARTE.x-8, 40, 18, OR)
 
 func _dialogue() -> void:
-	var personne: Node3D = jeu.population.personnes[jeu.interlocuteur]
+	var personne: Node3D = jeu.personnes[jeu.interlocuteur]
 	var reponses: Array = jeu.entretien.choix
 	panneau(Rect2(120, 346, 1040, 350), Color("10252bfa"), Color("d8bb7e"))
 	texte(personne.prenom + "   ·   " + personne.metier, 155, 394, 30, OR)
@@ -126,30 +132,32 @@ func _journal() -> void:
 	draw_rect(Rect2(0,0,1280,720), Color("081622ab"))
 	panneau(Rect2(112, 31, 1056, 658), FOND, Color("d7b77b"))
 	texte("Journal", 151, 105, 46, OR)
+	bouton("talents", Rect2(420,58,265,68), "Talents   ·   %d" % jeu.talents.points(jeu.quetes.etapes), jeu.talents.points(jeu.quetes.etapes)>0)
 	texte("Foi   " + str(jeu.quetes.foi), 770, 98, 25, OR)
 	bouton("fermer", Rect2(951, 58, 174, 66), "Fermer")
 	var liste: Array = jeu.quetes.journal()
 	for i in liste.size():
-		var y := 148 + 136*i
+		var y := 143 + 114*i
 		var finie: bool = liste[i].cible == ""
-		panneau(Rect2(154, y, 970, 124), Color("264044"))
-		texte(liste[i].titre, 180, y+45, 28, VERT if finie else OR)
-		texte(liste[i].texte, 180, y+90, 24)
+		panneau(Rect2(154, y, 970, 105), Color("264044"))
+		texte(liste[i].titre, 180, y+39, 27, VERT if finie else OR)
+		texte(liste[i].texte, 180, y+78, 22)
 		if finie:
 			texte("Terminée", 905, y+70, 23, VERT, 192)
 		else:
 			var actif: bool = jeu.suivi == i
-			bouton("suivre/" + str(i), Rect2(905, y+24, 192, 76), "En cours" if actif else "Suivre", actif)
-	losange(Vector2(169, 596), 10, OR)
-	texte("Objectif sur la carte", 194, 604, 22)
-	draw_circle(Vector2(490,596), 6, VERT)
-	texte("Habitant", 512, 604, 22)
-	texte("Pour attendre le matin ou le soir, ouvre le menu.", 154, 649, 21, PALE)
+			bouton("suivre/" + str(i), Rect2(905, y+15, 192, 76), "En cours" if actif else "Suivre", actif)
+	losange(Vector2(169, 633), 10, OR)
+	texte("Objectif sur la carte", 194, 641, 22)
+	draw_circle(Vector2(490,633), 6, VERT)
+	texte("Habitant", 512, 641, 22)
+	texte("1 point par quête terminée", 740, 641, 22, OR)
 
 func _pause() -> void:
 	draw_rect(Rect2(0,0,1280,720), Color("081622ab"))
 	panneau(Rect2(175, 45, 930, 630), FOND, Color("d7b77b"))
 	texte("Bethléem", 224, 123, 44, OR)
+	bouton("son", Rect2(520,73,270,78), "Son coupé" if jeu.son.muet else "Son activé")
 	bouton("fermer", Rect2(825, 73, 232, 78), "Reprendre", true)
 	texte("Glisse à gauche pour marcher et à droite pour regarder.", 224, 212, 25)
 	texte("Touche la carte pour te tourner vers le nord.", 224, 253, 25)
@@ -173,3 +181,30 @@ func _visee() -> void:
 	texte("Glisse pour viser  ·  Relâche pour tirer" if jeu.visee.doigt != jeu.visee.CLAVIER else "Oriente avec les flèches  ·  Relâche pour tirer", 318, 64, 24, IVOIRE, 644)
 	panneau(Rect2(482, 630, 316, 60))
 	texte("Lion    %d / 2 impacts" % jeu.paturage.touches, 482, 670, 24, OR, 316)
+
+func _guider(cible: String) -> void:
+	if cible.is_empty():
+		return
+	var but: Vector3 = Plan.PUITS
+	var lieu := ""
+	if cible in jeu.personnes:
+		var p: Node3D = jeu.personnes[cible]
+		but = p.position
+		lieu = p.logis if p.dedans else ""
+	elif cible == "troupeau":
+		but = Plan.TROUPEAU
+	elif cible == "lion":
+		but = jeu.paturage.lion.position
+	if lieu != jeu.zone:
+		but = Plan.PORTES[lieu] if jeu.zone == "" else Plan.CENTRES[jeu.zone] + Vector3.BACK*5
+	var distance: float = jeu.joueur.position.distance_to(but)
+	if distance < 2.7:
+		return
+	var direction: Vector3 = (but - jeu.joueur.position).rotated(Vector3.UP,-jeu.joueur.angle)
+	var angle := atan2(direction.x,-direction.z)
+	var x := 640 + clampf(angle * 300,-360,360)
+	panneau(Rect2(x-68,120,136,54))
+	texte("%d m" % roundi(distance),x-30,156,22,OR,90)
+	var centre := Vector2(x-40,147)
+	var axe := Vector2.UP.rotated(angle)
+	draw_colored_polygon([centre+axe*15,centre+axe.rotated(2.4)*12,centre+axe.rotated(-2.4)*12],OR)

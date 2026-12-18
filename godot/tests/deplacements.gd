@@ -43,16 +43,23 @@ static func verifier(jeu: Node3D) -> int:
 	var points: PackedVector3Array = surface[Mesh.ARRAY_VERTEX]
 	var liens: PackedInt32Array = surface[Mesh.ARRAY_BONES]
 	var main_basse := false
+	var droite_basse := false
 	for i in range(points.size()-1,-1,-1):
+		if points[i].x < -0.33 and points[i].y < 0.8 and corps.skin.get_bind_name(liens[i*4]) == "Forearm.R":
+			droite_basse = true
 		if points[i].x > 0.15 and points[i].y < 0.8 and corps.skin.get_bind_name(liens[i*4]) == "Arm.L":
 			main_basse = true
-			break
+			if droite_basse: break
 	erreurs += _controler(main_basse,"La main gauche descend à hauteur de cuisse")
+	erreurs += _controler(droite_basse,"La main droite descend à hauteur de cuisse")
+	var tete := armature.find_bone("Head")
+	erreurs += _controler(armature.get_bone_pose_rotation(tete).angle_to(armature.get_bone_rest(tete).basis.get_rotation_quaternion()) < 0.03,"La tête garde son axe au repos")
 	var cuisse := armature.find_bone("Thigh.R")
 	var repos := armature.get_bone_rest(cuisse).basis.get_rotation_quaternion()
 	var orientation: float = david.apparence.rotation.y
 	jeu.agir("portrait")
 	var tour: float = david.apparence.rotation.y
+	erreurs += _controler(absf(angle_difference(tour,david.angle+PI)) < 0.001,"Le portrait s’ouvre de face")
 	_toucher(jeu, 37, Vector2(640,350), true)
 	_glisser(jeu, 37, Vector2(750,350), Vector2(110,0))
 	_toucher(jeu, 37, Vector2(750,350), false)

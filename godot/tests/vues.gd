@@ -31,6 +31,12 @@ func _ready() -> void:
 	await photo("portrait")
 	jeu.agir("cadre")
 	await photo("statue")
+	# Examiner les deux raccords au poignet dans la lumière de la place.
+	for cote in [-1,1]:
+		var centre: Vector3 = jeu.joueur.global_position + Vector3(0.27*cote,0.758,0.17).rotated(Vector3.UP,jeu.joueur.angle)
+		jeu.joueur.camera.global_position = centre + Vector3(0.255*cote,0.015,0.105).rotated(Vector3.UP,jeu.joueur.angle)
+		jeu.joueur.camera.look_at(centre)
+		await photo("main-gauche" if cote == 1 else "main-droite")
 	jeu.agir("fermer")
 	jeu.joueur.apparence.rotation.y = -0.27
 	jeu.agir("guide")

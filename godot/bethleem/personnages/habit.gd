@@ -155,8 +155,8 @@ func _piece(point: Vector3, taille: Vector3, couleur: Color) -> void:
 # Courtes manches de lin, resserrées par deux rangs de galon.
 func _manche(sens: int) -> void:
 	var coupes := [
-		Vector4(1.31,0.26,0.113,0.121),Vector4(1.332,0.26,0.103,0.118),
-		Vector4(1.362,0.259,0.106,0.121),Vector4(1.372,0.258,0.106,0.121),
+		Vector4(1.321,0.26,0.113,0.153),Vector4(1.335,0.26,0.106,0.151),
+		Vector4(1.362,0.259,0.106,0.144),Vector4(1.372,0.258,0.106,0.142),
 		Vector4(1.447,0.22,0.122,0.134),Vector4(1.502,0.198,0.117,0.121),
 		Vector4(1.537,0.158,0.11,0.099),Vector4(1.565,0.107,0.08,0.07),
 		Vector4(1.56,0.09,0,0)]

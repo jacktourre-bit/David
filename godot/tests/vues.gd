@@ -25,6 +25,14 @@ func _ready() -> void:
 	jeu.zone = ""
 	jeu._placer(Vector3(-2,0,7), -0.27)
 	await photo("matin")
+	jeu.joueur.apparence.rotation.y = PI - 0.35
+	await photo("berger")
+	jeu.agir("portrait")
+	await photo("portrait")
+	jeu.agir("cadre")
+	await photo("statue")
+	jeu.agir("fermer")
+	jeu.joueur.apparence.rotation.y = -0.27
 	jeu.agir("guide")
 	jeu.agir("voir/1")
 	await photo("orientation")

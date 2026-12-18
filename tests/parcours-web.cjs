@@ -81,6 +81,27 @@ async function parcours(navigateur) {
     console.log("Ouverture",etat)
   }
 
+  if (process.env.PORTRAIT) {
+    await ouvrir()
+    await porte("isai")
+    await aller("z",7)
+    await toucher(1180,60)
+    await attendre(() => etat.page === "pause")
+    await toucher(350,580)
+    await attendre(() => etat.page === "portrait")
+    await toucher(120,70)
+    for (const [type,x] of [["touchStart",450],["touchMove",730],["touchEnd",730]]) {
+      await tactile.send("Input.dispatchTouchEvent",{
+        type,touchPoints:type==="touchEnd"?[]:[{...point(x,350),id:55}]
+      })
+    }
+    await toucher(1130,70)
+    await attendre(() => etat.page === "")
+    await parler("isai")
+    verifier.deepEqual(erreurs,[])
+    console.log("Marche, portrait, rotation et dialogue validés")
+    return
+  }
   if (process.env.GUIDE) {
     await ouvrir()
     await toucher(880,60)

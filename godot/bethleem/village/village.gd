@@ -160,7 +160,7 @@ func _maison(seuil: Vector3, angle: float, toile: Color, id := "") -> void:
 
 func _auvent(toile: Color) -> void:
 	# La toile descend du mur vers la place, cousue en lés de lin.
-	_solide(decor.repere*Vector3(0,2.72,0.87),abs(decor.repere.basis*Vector3(7.5,0.53,1.82)),false)
+	_solide(decor.repere*Vector3(0,2.61,0.94),abs(decor.repere.basis*Vector3(7.5,0.70,1.94)),false)
 	for i in 15:
 		var x := (i-7)*0.49
 		var couleur := LIN if i%4==1 else toile

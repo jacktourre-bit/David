@@ -2,11 +2,11 @@
 
 ## Voir la statue dans Bethléem
 
-Dans le village, David porte une tunique à manches courtes. David regarde devant lui, les doigts légèrement repliés. Les bras retombent le long du corps et se balancent à la marche. Le bras droit se lève pour viser. La statue de l’atelier conserve sa pose originale.
+Dans le village, David porte une tunique à manches courtes. David regarde devant lui, les doigts légèrement repliés. Les bras retombent le long du corps et se balancent à la marche. Le bras droit se lève pour viser et les phalanges se replient autour des deux brins de la fronde. La statue de l’atelier conserve sa pose originale.
 
 Choisis **Menu → Voir David**. Glisse pour le tourner et touche **En pied** ou **Visage** pour changer de cadrage. Fermer rétablit la caméra du jeu.
 
-[Portrait](docs/bethleem/portrait.jpg) · [En pied](docs/bethleem/statue.jpg) · [La place](docs/bethleem/matin.jpg)
+[Portrait](docs/bethleem/portrait.jpg) · [Main gauche](docs/bethleem/main-gauche.jpg) · [Main droite](docs/bethleem/main-droite.jpg) · [En pied](docs/bethleem/statue.jpg) · [La place](docs/bethleem/matin.jpg)
 
 ## Où aller à Bethléem ?
 
@@ -32,7 +32,7 @@ Dans [le village](godot/bethleem/bethleem.tscn), David commence chez Isaï. Choi
 
 Au clavier, maintiens **E** quand la fronde est la première action, oriente le réticule avec les flèches ou ZQSD et relâche **E** pour tirer. **Échap** annule la visée. À la souris, maintiens le bouton de visée et fais glisser.
 
-[Voir la visée à la fronde](docs/bethleem/visee.jpg)
+[Voir la visée à la fronde](docs/bethleem/visee.jpg) · [Étude des doigts au repos et en visée](docs/bethleem/prise.jpg)
 
 ![Place de Bethléem le matin](docs/bethleem/matin.jpg)
 

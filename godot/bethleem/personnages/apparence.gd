@@ -16,6 +16,8 @@ const TENUES := {
 
 var _lecteur: AnimationPlayer
 var _taille: float
+var squelette: Skeleton3D
+var en_visee := false
 
 
 func configurer(id: String) -> void:
@@ -38,7 +40,7 @@ func configurer(id: String) -> void:
 	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	mat.roughness = 0.91
-	var squelette := corps.get_node("Villageois/Skeleton3D") as Skeleton3D
+	squelette = corps.get_node("Villageois/Skeleton3D") as Skeleton3D
 	for piece in squelette.get_children():
 		if piece.name == &"Corps" or String(piece.name) in tenue[1]:
 			piece.material_override = mat
@@ -67,8 +69,24 @@ func animer(vitesse: float, delta: float) -> void:
 			_lecteur.play(nom, 0.14)
 		_lecteur.speed_scale = cadence
 	_lecteur.advance(delta)
+	if en_visee:
+		_lever_bras("UpperArm.R", "LowerArm.R", Vector3(0.65, 0.62, 0.18))
+		_lever_bras("LowerArm.R", "Fist.R", Vector3(-0.02, 1, -0.15))
 
 
 func tirer() -> void:
 	_lecteur.speed_scale = 1.85
 	_lecteur.play("Lancer", 0.05)
+
+func _lever_bras(nom: String, suivant: String, direction: Vector3) -> void:
+	var os := squelette.find_bone(nom)
+	var enfant := squelette.find_bone(suivant)
+	var parent := squelette.get_bone_global_pose(squelette.get_bone_parent(os))
+	var repere := (squelette.global_basis * parent.basis).orthonormalized()
+	var cible := repere.inverse() * global_basis * direction.normalized()
+	var rotation_os := squelette.get_bone_pose_rotation(os)
+	var axe := rotation_os * squelette.get_bone_pose_position(enfant).normalized()
+	squelette.set_bone_pose_rotation(os, Quaternion(axe, cible.normalized()) * rotation_os)
+
+func poing() -> Vector3:
+	return squelette.to_global(squelette.get_bone_global_pose(squelette.find_bone("Fist.R")).origin)

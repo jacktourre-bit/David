@@ -20,6 +20,9 @@ func _draw() -> void:
 		draw_rect(Rect2(0, 0, 1280, 720), Color(0.06, 0.08, 0.08, sin(jeu.attente * PI / 0.45)))
 
 func _aventure() -> void:
+	if jeu.visee.active:
+		_visee()
+		return
 	var dehors: bool = jeu.zone == ""
 	var lieu := "Bethléem"
 	var position_david: Vector3 = jeu.joueur.position
@@ -156,3 +159,17 @@ func _pause() -> void:
 	bouton("attendre/18", Rect2(507, 416, 265, 80), "Soir   18 h")
 	bouton("attendre/22", Rect2(790, 416, 267, 80), "Nuit   22 h")
 	bouton("accueil", Rect2(224, 547, 833, 81), "Sauvegarder et quitter")
+
+func _visee() -> void:
+	var p: Vector2 = jeu.visee.curseur
+	for couleur in [ENCRE, IVOIRE]:
+		var epaisseur := 6.0 if couleur == ENCRE else 2.5
+		draw_arc(p, 20, 0, TAU, 48, couleur, epaisseur, true)
+		for i in 4:
+			var axe := Vector2.UP.rotated(i * PI/2)
+			draw_line(p + axe*13, p + axe*31, couleur, epaisseur, true)
+	draw_circle(p, 4, OR)
+	panneau(Rect2(318, 24, 644, 62))
+	texte("Glisse pour viser  ·  Relâche pour tirer" if jeu.visee.doigt != jeu.visee.CLAVIER else "Oriente avec les flèches  ·  Relâche pour tirer", 318, 64, 24, IVOIRE, 644)
+	panneau(Rect2(482, 630, 316, 60))
+	texte("Lion    %d / 2 impacts" % jeu.paturage.touches, 482, 670, 24, OR, 316)

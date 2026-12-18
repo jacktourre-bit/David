@@ -26,6 +26,7 @@ var prochain_eclairage := 0.0
 var prochain_enregistrement := 0.0
 var portes_ouvertes := {}
 var pret := false
+var visee := preload("res://bethleem/joueur/visee.gd").new()
 
 # Lecture seule pour le test de parcours web, sur demande explicite.
 var trace := false
@@ -33,6 +34,7 @@ var trace := false
 func _ready() -> void:
 	if OS.has_feature("web"):
 		trace = JavaScriptBridge.get_interface("location").search == "?parcours=1"
+	add_child(visee)
 	var partie := Sauvegarde.lire()
 	var depart := Vector3(100, 0, 3.35)
 	var angle := PI
@@ -56,6 +58,8 @@ func _ready() -> void:
 
 func _notification(quoi: int) -> void:
 	if pret and quoi in [NOTIFICATION_WM_CLOSE_REQUEST, NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED]:
+		if visee.active:
+			visee.fermer(joueur)
 		enregistrer()
 
 func enregistrer() -> bool:
@@ -125,7 +129,11 @@ func _process(delta: float) -> void:
 	delai -= delta
 	population.actualiser(horloge.heure, delta, joueur.position)
 	if zone == "":
-		paturage.actualiser(delta, joueur.position, quetes.etapes.troupeau)
+		if visee.active:
+			visee.actualiser(delta)
+		paturage.actualiser(delta * 0.18 if visee.active else delta, joueur.position, quetes.etapes.troupeau)
+		if visee.active and not paturage.peut_tirer():
+			visee.fermer(joueur)
 	_voisinage()
 	prochain_enregistrement -= delta
 	if prochain_enregistrement <= 0.0:
@@ -140,7 +148,7 @@ func _voisinage() -> void:
 	actions.clear()
 	if zone == "":
 		if quetes.etapes.troupeau == 2 and paturage.peut_tirer() and david.distance_to(paturage.lion.position) <= 14.0:
-			actions["fronde"] = "Tirer à la fronde"
+			actions["fronde"] = "Maintenir pour viser"
 		if quetes.etapes.troupeau == 1 and david.distance_to(Plan.TROUPEAU) < 3.5:
 			actions["troupeau"] = "Compter les brebis"
 		if quetes.etapes.eau == 1 and david.distance_to(Plan.PUITS) < 3.3:
@@ -234,12 +242,18 @@ func agir(cle: String) -> void:
 			suivi = 0 if cle == "troupeau" else 2
 			aviser(quetes.evenement(cle))
 			enregistrer()
-		"fronde":
-			joueur.tirer(paturage.lion.position)
-			paturage.lancer(joueur.position)
 
 func _input(e: InputEvent) -> void:
 	if not pret or attente > 0.0:
+		return
+	if visee.active:
+		if (e is InputEventKey and e.keycode == KEY_ESCAPE and e.pressed) or (e is InputEventScreenTouch and e.index == visee.doigt and e.canceled):
+			visee.fermer(joueur)
+		elif visee.relache(e):
+			var cible := visee.destination()
+			visee.fermer(joueur)
+			joueur.tirer(cible)
+			paturage.lancer(visee.global_position, cible)
 		return
 	var commande: String = tableau.toucher(e)
 	if e is InputEventKey and e.pressed and not e.echo:
@@ -259,7 +273,9 @@ func _input(e: InputEvent) -> void:
 				commande = "fermer"
 			elif e.keycode >= KEY_1 and e.keycode < KEY_1 + entretien.choix.size():
 				commande = "reponse/" + str(e.keycode - KEY_1)
-	if commande != "":
+	if commande == "fronde" and actions.has("fronde"):
+		visee.armer(joueur, paturage.lion.position, e)
+	elif commande != "":
 		agir(commande)
 	elif page == "":
 		joueur.entree(e)
